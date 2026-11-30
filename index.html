@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Online Exam - Introduction to NLP (Y4GEE34T)</title>
+<title>Online Exam</title>
 <style>
 :root{--bg:#f3f5f7;--ink:#1d2733;--mute:#5d6b7a;--line:#cfd7de;--accent:#1f6f78;--warn:#b3402a;--card:#fff}
 *{box-sizing:border-box}
@@ -26,11 +26,16 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .opt:has(input:checked){border-color:var(--accent);background:#eaf4f5}
 #err{color:var(--warn);margin-top:12px;min-height:1.4em}
 details{margin-top:20px;color:var(--mute)}
+#quiz{user-select:none;-webkit-user-select:none}
+#quiz textarea{user-select:text;-webkit-user-select:text}
+#warn{background:#fbeae6;color:var(--warn);border:1px solid #e3b4a9;border-radius:6px;padding:10px 12px;margin-bottom:16px}
+#mark{position:fixed;inset:-50%;display:flex;flex-wrap:wrap;gap:60px 90px;transform:rotate(-20deg);opacity:.07;pointer-events:none;font:600 18px sans-serif;z-index:5;overflow:hidden}
 @media (prefers-reduced-motion:reduce){#bar{transition:none}}
 </style>
 </head>
 <body>
 <div id="bar" hidden></div>
+<div id="mark" aria-hidden="true"></div>
 <main>
   <section id="login" class="card">
     <h1>Online Exam - Introduction to NLP (Y4GEE34T)</h1>
@@ -40,6 +45,7 @@ details{margin-top:20px;color:var(--mute)}
     <p>The exam consists of two types of question: Multiple choice and essay. There are 30 questions in total.</p>
     <p>⚠️ Important notes:</p>
     <p>- You will only have one chance to take this exam.</p>
+    <p>- If you switch between browser tabs or windows during the exam, the admin will receive a notification. If you do this three times, this website will submit your answers and complete the exam instantly. So be cautious!.</p>
     <p>- Using an AI assistant (e.g. ChatGPT, Gemini, Claude or similar tools) or any search engine (e.g. Google) is not allowed.</p>
     <p>- You must do the exam yourself; working together is prohibited. Moreover, each student will most likely receive a different set of questions.</p>
     <p>Good luck!</p>
@@ -54,6 +60,7 @@ details{margin-top:20px;color:var(--mute)}
     <button id="go">Start exam</button>
   </section>
   <section id="quiz" class="card" hidden>
+    <div id="warn" role="alert" hidden></div>
     <div class="meta"><span id="count"></span><span id="clock"></span></div>
     <p id="qtext"></p>
     <div id="ans"></div>
@@ -66,7 +73,7 @@ details{margin-top:20px;color:var(--mute)}
   <div id="err" role="alert"></div>
 </main>
 <script>
-const API = 'https://script.google.com/macros/s/AKfycbzsl5ZenqoR4Z8TuYAQQC3Q4415nD2PVYvUNVSegAiqmxO2l0-zQhAcY9OT1p5kbn09xw/exec';
+const API = 'https://script.google.com/macros/s/AKfycbyVe3c2D1E06wdS71ZEe3w0h80wZAnCVzpy5NVRwrHt9I6NMRezClzWRqOyA75DMcDHkA/exec';
 const $ = id => document.getElementById(id);
 const showAdmin = () => { $('adminbox').hidden = location.hash !== '#admin'; }; // admin options appear only on the .../#admin address
 showAdmin(); window.addEventListener('hashchange', showAdmin);
@@ -86,6 +93,7 @@ const show = id => ['login', 'quiz', 'end'].forEach(s => $(s).hidden = s !== id)
 const words = t => (t.trim().match(/\S+/g) || []).length;
 
 $('go').onclick = async () => {
+  try { if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen(); } catch (e) {} // needs this click as the user gesture
   email = $('email').value.trim().toLowerCase();
   $('err').textContent = '';
   try {
@@ -93,13 +101,14 @@ $('go').onclick = async () => {
       restart: $('restart').checked, set: $('set').value });
     if (d.token) { tok = d.token; store.set('tok:' + email, tok); } else tok = store.get('tok:' + email);
     render(d);
-  } catch (e) { $('err').textContent = e.message; }
+  } catch (e) { $('err').textContent = e.message; if (document.fullscreenElement) document.exitFullscreen(); }
 };
 
 function render(d) {
   clearInterval(timer);
   if (d.done) { $('bar').hidden = true; show('end'); return; }
   show('quiz'); busy = false;
+  if (!$('mark').childElementCount) for (let i = 0; i < 80; i++) { const m = document.createElement('span'); m.textContent = email; $('mark').append(m); } // faint watermark with the student's email
   $('count').textContent = 'Question ' + d.idx + ' of ' + d.total;
   $('qtext').textContent = d.text;
   const box = $('ans'); box.innerHTML = '';
@@ -142,6 +151,28 @@ async function submit(auto) {
   catch (e) { $('err').textContent = e.message + ' Check your connection, then press Submit answer.'; busy = false; $('next').disabled = false; }
 }
 $('next').onclick = () => submit(false);
+
+// --- leaving-the-exam detection ---
+let lastFlag = 0;
+async function report(event) {
+  if ($('quiz').hidden || Date.now() - lastFlag < 2500) return; // one leave can fire several events
+  lastFlag = Date.now();
+  try {
+    const d = await call({ action: 'flag', email, token: tok, event });
+    if (d.locked) {
+      render({ done: true });
+      $('end').querySelector('p').textContent = 'Your exam was submitted automatically because you left the exam window too many times.';
+    } else if (d.count) {
+      const w = $('warn'); w.hidden = false;
+      w.textContent = 'Warning ' + d.count + ' of ' + d.max + ': leaving the exam window is recorded. At ' + d.max + ' your exam is submitted automatically.';
+    }
+  } catch (e) {}
+}
+document.addEventListener('visibilitychange', () => { if (document.hidden) report('tab hidden'); });
+window.addEventListener('blur', () => report('window blur'));
+document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) report('left fullscreen'); });
+['contextmenu', 'copy', 'dragstart'].forEach(ev => $('quiz').addEventListener(ev, e => { if (e.target.tagName !== 'TEXTAREA') e.preventDefault(); }));
+$('quiz').addEventListener('paste', e => e.preventDefault());
 </script>
 </body>
 </html>
