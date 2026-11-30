@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Online Exam</title>
+<style>
+:root{--bg:#f3f5f7;--ink:#1d2733;--mute:#5d6b7a;--line:#cfd7de;--accent:#1f6f78;--warn:#b3402a;--card:#fff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+#bar{position:fixed;top:0;left:0;height:6px;width:100%;background:var(--accent);transform-origin:left;transition:transform .25s linear,background .3s}
+#bar.low{background:var(--warn)}
+main{max-width:680px;margin:0 auto;padding:48px 20px}
+h1{font:600 28px/1.2 Georgia,serif;margin:0 0 8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:24px}
+label{display:block;margin:16px 0 4px;font-weight:600}
+input[type=text],input[type=email],textarea,select{width:100%;padding:10px;border:1px solid var(--line);border-radius:6px;font:inherit}
+textarea{min-height:220px;resize:vertical}
+button{margin-top:20px;padding:11px 22px;border:0;border-radius:6px;background:var(--accent);color:#fff;font:600 16px inherit;cursor:pointer}
+button:disabled{opacity:.45;cursor:not-allowed}
+:focus-visible{outline:3px solid #7fb8bf;outline-offset:2px}
+.meta{display:flex;justify-content:space-between;color:var(--mute);margin-bottom:16px}
+#clock{font-variant-numeric:tabular-nums;font-weight:600}
+#qtext{font:400 21px/1.45 Georgia,serif;margin:0 0 20px}
+.opt{display:flex;gap:10px;align-items:flex-start;padding:12px;border:1px solid var(--line);border-radius:6px;margin:8px 0;cursor:pointer;font-weight:400}
+.opt:has(input:checked){border-color:var(--accent);background:#eaf4f5}
+#err{color:var(--warn);margin-top:12px;min-height:1.4em}
+details{margin-top:20px;color:var(--mute)}
+@media (prefers-reduced-motion:reduce){#bar{transition:none}}
+</style>
+</head>
+<body>
+<div id="bar" hidden></div>
+<main>
+  <section id="login" class="card">
+    <h1>Online exam</h1>
+    <p>Enter your name and the university email on your exam list. Each question has its own timer, and you cannot go back.</p>
+    <label for="name">Full name</label><input id="name" type="text" autocomplete="name">
+    <label for="email">University email</label><input id="email" type="email" autocomplete="email">
+    <label for="code">Access code</label><input id="code" type="text" autocomplete="off" spellcheck="false" aria-describedby="codehelp">
+    <p id="codehelp" style="color:var(--mute);margin:4px 0 0">Your personal code was sent to your university email.</p>
+    <details><summary>Admin test</summary>
+      <label><input id="restart" type="checkbox"> Restart my test attempt</label>
+      <label for="set">Set</label><select id="set"><option value="">Auto</option><option>A</option><option>B</option><option>C</option></select>
+    </details>
+    <button id="go">Start exam</button>
+  </section>
+  <section id="quiz" class="card" hidden>
+    <div class="meta"><span id="count"></span><span id="clock"></span></div>
+    <p id="qtext"></p>
+    <div id="ans"></div>
+    <button id="next">Submit answer</button>
+  </section>
+  <section id="end" class="card" hidden>
+    <h1>Exam complete</h1>
+    <p>Your answers have been recorded. You can close this page.</p>
+  </section>
+  <div id="err" role="alert"></div>
+</main>
+<script>
+const API = 'PASTE_YOUR_APPS_SCRIPT_WEB_APP_URL_HERE';
+const $ = id => document.getElementById(id);
+const store = {
+  get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } },
+  set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} }
+};
+let tok = '', email = '', timer = null, deadline = 0, total = 1, minWords = 0, busy = false;
+
+async function call(body) {
+  const r = await fetch(API, { method: 'POST', body: JSON.stringify(body) }); // no custom headers: avoids CORS preflight
+  const d = await r.json();
+  if (d.error) throw new Error(d.error);
+  return d;
+}
+const show = id => ['login', 'quiz', 'end'].forEach(s => $(s).hidden = s !== id);
+const words = t => (t.trim().match(/\S+/g) || []).length;
+
+$('go').onclick = async () => {
+  email = $('email').value.trim().toLowerCase();
+  $('err').textContent = '';
+  try {
+    const d = await call({ action: 'start', name: $('name').value, email, code: $('code').value, token: store.get('tok:' + email) || '',
+      restart: $('restart').checked, set: $('set').value });
+    if (d.token) { tok = d.token; store.set('tok:' + email, tok); } else tok = store.get('tok:' + email);
+    render(d);
+  } catch (e) { $('err').textContent = e.message; }
+};
+
+function render(d) {
+  clearInterval(timer);
+  if (d.done) { $('bar').hidden = true; show('end'); return; }
+  show('quiz'); busy = false;
+  $('count').textContent = 'Question ' + d.idx + ' of ' + d.total;
+  $('qtext').textContent = d.text;
+  const box = $('ans'); box.innerHTML = '';
+  minWords = 0;
+  if (d.type === 'essay') {
+    const m = d.text.match(/minimum\s+(\d+)\s+words/i); minWords = m ? +m[1] : 0;
+    const ta = document.createElement('textarea'); ta.id = 'essay'; ta.setAttribute('aria-label', 'Your answer');
+    const hint = document.createElement('p'); hint.style.color = 'var(--mute)';
+    ta.oninput = () => { const n = words(ta.value); hint.textContent = n + (minWords ? ' of ' + minWords : '') + ' words'; $('next').disabled = n < minWords; };
+    box.append(ta, hint); ta.oninput();
+  } else {
+    d.choices.forEach(c => {
+      const l = document.createElement('label'); l.className = 'opt';
+      const r = document.createElement('input'); r.type = 'radio'; r.name = 'c'; r.value = c;
+      const s = document.createElement('span'); s.textContent = c;
+      l.append(r, s); box.append(l);
+    });
+    $('next').disabled = false;
+  }
+  total = d.remaining || 1; deadline = Date.now() + d.remaining * 1000;
+  $('bar').hidden = false; tick();
+  timer = setInterval(tick, 250);
+}
+
+function tick() {
+  const left = Math.max(0, (deadline - Date.now()) / 1000);
+  const m = Math.floor(left / 60), s = Math.ceil(left % 60);
+  $('clock').textContent = m + ':' + String(s === 60 ? 59 : s).padStart(2, '0');
+  $('bar').style.transform = 'scaleX(' + Math.min(1, left / total) + ')';
+  $('bar').classList.toggle('low', left <= 5);
+  if (left <= 0) submit(true);
+}
+
+async function submit(auto) {
+  if (busy) return; busy = true; clearInterval(timer);
+  const ta = $('essay'), pick = document.querySelector('input[name=c]:checked');
+  const answer = ta ? ta.value : (pick ? pick.value : '');
+  $('next').disabled = true; $('err').textContent = '';
+  try { render(await call({ action: 'answer', email, token: tok, answer })); }
+  catch (e) { $('err').textContent = e.message + ' Check your connection, then press Submit answer.'; busy = false; $('next').disabled = false; }
+}
+$('next').onclick = () => submit(false);
+</script>
+</body>
+</html>
