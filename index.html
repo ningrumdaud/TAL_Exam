@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Online Exam</title>
+<title>Online Exam: Introduction to NLP (Y4GEE34T) </title>
 <style>
 :root{--bg:#f3f5f7;--ink:#1d2733;--mute:#5d6b7a;--line:#cfd7de;--accent:#1f6f78;--warn:#b3402a;--card:#fff}
 *{box-sizing:border-box}
@@ -34,7 +34,10 @@ details{margin-top:20px;color:var(--mute)}
 <main>
   <section id="login" class="card">
     <h1>Online exam</h1>
-    <p>Enter your name and the university email on your exam list. Each question has its own timer, and you cannot go back.</p>
+    <p>Enter your name and the university email on your exam list. Each question has its own timer, and you cannot go back. The exam will take 45 minutes.</p> 
+      <p>Important Notes:</p>
+      <p>You are not allowed to use any search engine (e.g. Google, etc) or AI assistant (e.g. ChatGPT, Gemini, Claude, or any similar tools).
+      Do the exam by yourself because every student may have different set of questions.</p>
     <label for="name">Full name</label><input id="name" type="text" autocomplete="name">
     <label for="email">University email</label><input id="email" type="email" autocomplete="email">
     <label for="code">Access code</label><input id="code" type="text" autocomplete="off" spellcheck="false" aria-describedby="codehelp">
@@ -58,7 +61,7 @@ details{margin-top:20px;color:var(--mute)}
   <div id="err" role="alert"></div>
 </main>
 <script>
-const API = 'PASTE_YOUR_APPS_SCRIPT_WEB_APP_URL_HERE';
+const API = 'https://script.google.com/macros/s/AKfycbyq-LOe_vpBugrqoNgaJ80bSWvrPS0Vm-rSzo02PH52XYV0dB4py5z4jzrH2g2IpntONQ/exec';
 const $ = id => document.getElementById(id);
 const store = {
   get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } },
