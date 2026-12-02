@@ -46,7 +46,7 @@ hr{border:0;border-top:1px solid var(--line);margin:26px 0 4px}
 #mark{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:5}
 #mark[hidden]{display:none}
 #mark .wrap{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-evenly;align-items:center;transform:rotate(-12deg)}
-#mark span{display:block;white-space:nowrap;text-align:center;font:700 clamp(11px,3.4vw,22px)/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--warn);opacity:.22}
+#mark span{display:block;white-space:nowrap;text-align:center;font:700 clamp(10px,2.8vw,17px)/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--warn);opacity:.2}
 
 /* 1-minute break screen */
 #pause{text-align:center}
@@ -130,7 +130,7 @@ const store = {
 // Watermark: a few large lines, built once. It is only visible while a question is on screen (see show()).
 (function buildMark() {
   const wrap = document.createElement('div'); wrap.className = 'wrap';
-  for (let i = 0; i < 8; i++) { const s = document.createElement('span'); s.textContent = WATERMARK; wrap.append(s); }
+  for (let i = 0; i < 4; i++) { const s = document.createElement('span'); s.textContent = WATERMARK; wrap.append(s); }
   $('mark').append(wrap);
 })();
 
