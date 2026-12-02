@@ -43,12 +43,11 @@ hr{border:0;border-top:1px solid var(--line);margin:26px 0 4px}
 #warn{background:#fbeae6;color:var(--warn);border:1px solid #e3b4a9;border-radius:6px;padding:10px 12px;margin-bottom:16px}
 
 /* Watermark: a few large, clear lines of text across the question area (easy for a screenshot/OCR/AI to read) */
-/* Watermark: a few large, clear lines of text across the question area (easy for a screenshot/OCR/AI to read) */
 #mark{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:5}
 #mark[hidden]{display:none}
-#mark .wrap{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-evenly;align-items:center;transform:rotate(-12deg)}
-#mark span{display:block;white-space:nowrap;text-align:center;font:700 clamp(10px,2.8vw,17px)/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;color:grey;opacity:.2}
-
+#mark .wrap{position:absolute;inset:0;display:flex;flex-wrap:wrap;justify-content:space-evenly;align-items:center;align-content:space-evenly;transform:rotate(-12deg)}
+#mark span{display:block;flex:0 0 33.33%;white-space:nowrap;text-align:center;font:700 clamp(10px,2.8vw,17px)/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;color:gray;opacity:.2}
+  
 /* 1-minute break screen */
 #pause{text-align:center}
 #pclock{font:600 64px/1.1 Georgia,serif;font-variant-numeric:tabular-nums;color:var(--accent);margin:18px 0 6px}
