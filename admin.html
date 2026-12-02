@@ -6,7 +6,7 @@
 <p><input id="em" placeholder="Student email" size="32"> <button id="rs">Reset this student</button></p>
 <pre id="out" style="white-space:pre-wrap"></pre>
 <script>
-const API = 'PASTE_YOUR_WORKER_URL_HERE', $ = id => document.getElementById(id);
+const API = 'https://tal-exam.pkningrum-edu.workers.dev/', $ = id => document.getElementById(id);
 const call = async b => { const r = await fetch(API, { method: 'POST', body: JSON.stringify({ key: $('key').value, ...b }) }); const d = await r.json(); if (d.error) throw new Error(d.error); return d; };
 const go = f => async () => { try { await f(); } catch (e) { $('out').textContent = e.message; } };
 $('st').onclick = go(async () => { const d = await call({ action: 'admin_status' }); $('out').textContent = 'email | name | set | question | finished | tab switches\n' + d.rows.map(x => [x.email, x.name, x.qset, x.idx + 1, x.done ? 'yes' : 'no', x.flags].join(' | ')).join('\n'); });
