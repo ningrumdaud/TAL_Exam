@@ -45,13 +45,15 @@ hr{border:0;border-top:1px solid var(--line);margin:26px 0 4px}
 /* Watermark: a few large, clear lines of text across the question area (easy for a screenshot/OCR/AI to read) */
 #mark{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:5}
 #mark[hidden]{display:none}
-#mark .wrap{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-between;padding:2vh 0 6vh;align-items:center;transform:rotate(-12deg)}
+#mark .wrap{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding:2vh 0 6vh;transform:rotate(-12deg)}
 #mark span{display:block;white-space:nowrap;text-align:center;font:700 clamp(10px,2.8vw,17px)/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--warn);opacity:.2}
-  
+
 /* 1-minute break screen */
 #pause{text-align:center}
 #pclock{font:600 64px/1.1 Georgia,serif;font-variant-numeric:tabular-nums;color:var(--accent);margin:18px 0 6px}
 #pause p{color:var(--mute)}
+button.ghost{background:transparent;color:var(--accent);border:1px solid var(--accent);margin-left:10px}
+button.ghost:disabled{opacity:.45}
 
 @media (prefers-reduced-motion:reduce){#bar{transition:none}}
 </style>
@@ -92,7 +94,8 @@ hr{border:0;border-top:1px solid var(--line);margin:26px 0 4px}
       <label><input id="restart" type="checkbox"> Restart my test attempt</label>
       <label for="set">Set</label><select id="set"><option value="">Auto</option><option>A</option><option>B</option><option>C</option><option>D</option><option>DEMO</option></select>
     </details>
-    <button id="go" data-i18n="start"></button>
+    <button id="go" data-i18n="start"></button><button id="demo" type="button" class="ghost" data-i18n="demoBtn"></button>
+    <p id="demonote" data-i18n="demoNote" style="color:var(--mute);margin:12px 0 0;font-size:14px"></p>
   </section>
   <section id="quiz" class="card" hidden>
     <div id="warn" role="alert" hidden></div>
@@ -110,6 +113,7 @@ hr{border:0;border-top:1px solid var(--line);margin:26px 0 4px}
   <section id="end" class="card" hidden>
     <h1 data-i18n="endTitle"></h1>
     <p data-i18n="endText"></p>
+    <button id="again" type="button" data-i18n="reload" hidden></button>
   </section>
   <div id="err" role="alert"></div>
 </main>
@@ -162,6 +166,11 @@ const T = {
     name: "Full name", email: "University email", code: "Access code",
     codehelp: "Your personal code was sent to your university email.",
     start: "Start exam", submit: "Submit answer",
+    demoBtn: "Try the demo (one time only)",
+    demoNote: "The demo is a short practice exam. It is not graded, can be taken only once, and does not use your real exam attempt.",
+    demoUsed: "You have already used your demo.",
+    demoEnd: "Demo finished. Reload this page to start the real exam.",
+    reload: "Reload page", demoTag: "DEMO",
     pauseTitle: "Break time",
     pauseText: "Take a short break. The exam will continue automatically when the countdown reaches zero.",
     pauseNote: "Your next question will appear by itself.",
@@ -194,6 +203,11 @@ const T = {
     name: "Nom complet", email: "E-mail universitaire", code: "Code d’accès",
     codehelp: "Votre code personnel a été envoyé à votre adresse e-mail universitaire.",
     start: "Commencer l’examen", submit: "Valider la réponse",
+    demoBtn: "Essayer la démo (une seule fois)",
+    demoNote: "La démo est un court examen d’entraînement. Elle n’est pas notée, ne peut être faite qu’une seule fois et n’utilise pas votre tentative d’examen réelle.",
+    demoUsed: "Vous avez déjà utilisé votre démo.",
+    demoEnd: "Démo terminée. Rechargez cette page pour commencer l’examen réel.",
+    reload: "Recharger la page", demoTag: "DÉMO",
     pauseTitle: "Pause",
     pauseText: "Faites une courte pause. L’examen reprendra automatiquement lorsque le compte à rebours atteindra zéro.",
     pauseNote: "Votre prochaine question s’affichera d’elle-même.",
@@ -248,18 +262,27 @@ const show = id => {
 };
 const words = t => (t.trim().match(/\S+/g) || []).length;
 
-$('go').onclick = async () => {
-  try { if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen(); } catch (e) {} // needs this click as the user gesture
+let demoMode = false;
+async function startExam(demo) {
   email = $('email').value.trim().toLowerCase();
   $('err').textContent = '';
+  // Demo: one time per student (remembered in this browser). 'started' lets a reload resume it; 'done' blocks it.
+  if (demo && store.get('demo:' + email) === 'done') { $('err').textContent = t('demoUsed'); return; }
+  try { if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen(); } catch (e) {} // needs this click as the user gesture
+  demoMode = demo;
+  const tokKey = (demo ? 'tokdemo:' : 'tok:') + email;
   try {
-    if ($('restart').checked) for (let i = BREAK_EVERY + 1; i <= 100; i += BREAK_EVERY) store.set('brk:' + email + ':' + i, ''); // admin restart: forget old breaks
-    const d = await call({ action: 'start', name: $('name').value, email, code: $('code').value, token: store.get('tok:' + email) || '',
-      restart: $('restart').checked, set: $('set').value });
-    if (d.token) { tok = d.token; store.set('tok:' + email, tok); } else tok = store.get('tok:' + email);
+    if (!demo && $('restart').checked) for (let i = BREAK_EVERY + 1; i <= 100; i += BREAK_EVERY) store.set('brk:' + email + ':' + i, ''); // admin restart: forget old breaks
+    const d = await call({ action: 'start', name: $('name').value, email, code: $('code').value, token: store.get(tokKey) || '',
+      restart: demo ? false : $('restart').checked, set: demo ? 'DEMO' : $('set').value });
+    if (d.token) { tok = d.token; store.set(tokKey, tok); } else tok = store.get(tokKey);
+    if (demo) store.set('demo:' + email, 'started');
     route(d);
   } catch (e) { $('err').textContent = tr(e.message); if (document.fullscreenElement) document.exitFullscreen(); }
-};
+}
+$('go').onclick = () => startExam(false);
+$('demo').onclick = () => startExam(true);
+$('again').onclick = () => location.reload();
 
 // Decides whether to show the break screen before the next question (after every BREAK_EVERY questions).
 // The break end time is saved, so reloading the page during a break does not skip or restart it.
@@ -285,9 +308,14 @@ function pause(d, end) {
 
 function render(d) {
   clearInterval(timer);
-  if (d.done) { $('bar').hidden = true; show('end'); return; }
+  if (d.done) {
+    $('bar').hidden = true; show('end');
+    $('again').hidden = !demoMode;
+    if (demoMode) { store.set('demo:' + email, 'done'); $('end').querySelector('p').textContent = t('demoEnd'); }
+    return;
+  }
   show('quiz'); busy = false;
-  cur = d.idx; $('count').textContent = t('qcount', d.idx, d.total);
+  cur = d.idx; $('count').textContent = t('qcount', d.idx, d.total) + (demoMode ? ' \u00b7 ' + t('demoTag') : '');
   $('qtext').textContent = d.text;
   const box = $('ans'); box.innerHTML = '';
   minWords = 0;
