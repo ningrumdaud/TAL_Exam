@@ -45,15 +45,13 @@ hr{border:0;border-top:1px solid var(--line);margin:26px 0 4px}
 /* Watermark: a few large, clear lines of text across the question area (easy for a screenshot/OCR/AI to read) */
 #mark{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:5}
 #mark[hidden]{display:none}
-#mark .wrap{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding:3vh 2px 8vh;transform:rotate(-10deg)}
+#mark .wrap{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-evenly;align-items:center;transform:rotate(-12deg)}
 #mark span{display:block;white-space:nowrap;text-align:center;font:700 clamp(10px,2.8vw,17px)/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--warn);opacity:.2}
 
 /* 1-minute break screen */
 #pause{text-align:center}
 #pclock{font:600 64px/1.1 Georgia,serif;font-variant-numeric:tabular-nums;color:var(--accent);margin:18px 0 6px}
 #pause p{color:var(--mute)}
-button.ghost{background:transparent;color:var(--accent);border:1px solid var(--accent);margin-left:10px}
-button.ghost:disabled{opacity:.45}
 
 @media (prefers-reduced-motion:reduce){#bar{transition:none}}
 </style>
@@ -94,8 +92,7 @@ button.ghost:disabled{opacity:.45}
       <label><input id="restart" type="checkbox"> Restart my test attempt</label>
       <label for="set">Set</label><select id="set"><option value="">Auto</option><option>A</option><option>B</option><option>C</option><option>D</option><option>DEMO</option></select>
     </details>
-    <button id="go" data-i18n="start"></button><button id="demo" type="button" class="ghost" data-i18n="demoBtn"></button>
-    <p id="demonote" data-i18n="demoNote" style="color:var(--mute);margin:12px 0 0;font-size:14px"></p>
+    <button id="go" data-i18n="start"></button>
   </section>
   <section id="quiz" class="card" hidden>
     <div id="warn" role="alert" hidden></div>
@@ -113,7 +110,6 @@ button.ghost:disabled{opacity:.45}
   <section id="end" class="card" hidden>
     <h1 data-i18n="endTitle"></h1>
     <p data-i18n="endText"></p>
-    <button id="again" type="button" data-i18n="reload" hidden></button>
   </section>
   <div id="err" role="alert"></div>
 </main>
@@ -148,11 +144,11 @@ const T = {
     instrH: "Instructions",
     i1: "Using a computer to take this exam is highly recommended.",
     i2: "To sign in, enter your <strong>full name, university email address and the access code</strong> that has already been sent to your university email address.",
-    i3: "The exam will take around 30 minutes to complete. Each question has its own timer and you cannot go back. You will get a <strong>1-minute break</strong> after every 10 questions.",
-    i4: "The exam consists of two types of question: 27 multiple-choice and 3 essay questions (30 questions in total).",
+    i3: "The exam will take around 60 minutes to complete. Each question has its own timer and you cannot go back. You will get a <strong>1-minute break</strong> after every 10 questions.",
+    i4: "The exam consists of two types of question: 22 multiple-choice and 3 essay questions (20 questions in total).",
     notesH: "\u26a0\ufe0f Important notes:",
     n1: "Each student will only have <strong>one chance</strong> to take this exam.",
-    n2: "The timer is 40 seconds for each multiple-choice question and 200 seconds for each essay question.",
+    n2: "The timer is <strong>2 minutes</strong> for each multiple-choice question and <strong>8 minutes</strong> for each essay question.",
     n3: "The exam runs in fullscreen. Copying and pasting are disabled.",
     n4: "<strong>Be careful!</strong> Switching tabs or windows, or leaving fullscreen, will trigger a warning on your screen and will be recorded by the system. If you do this three times, this website will forcefully submit your answers and complete the exam instantly.",
     n5: "Using an AI assistant (e.g. ChatGPT, Gemini, Claude or similar tools) or any search engine (e.g. Google) <strong>is not allowed</strong>.",
@@ -166,11 +162,6 @@ const T = {
     name: "Full name", email: "University email", code: "Access code",
     codehelp: "Your personal code was sent to your university email.",
     start: "Start exam", submit: "Submit answer",
-    demoBtn: "Try the demo (one time only)",
-    demoNote: "The demo is a short practice exam. It is not graded, can be taken only once, and does not use your real exam attempt.",
-    demoUsed: "You have already used your demo.",
-    demoEnd: "Demo finished. Reload this page to start the real exam.",
-    reload: "Reload page", demoTag: "DEMO",
     pauseTitle: "Break time",
     pauseText: "Take a short break. The exam will continue automatically when the countdown reaches zero.",
     pauseNote: "Your next question will appear by itself.",
@@ -185,11 +176,11 @@ const T = {
     instrH: "Consignes",
     i1: "Il est vivement recommand\u00e9 d\u2019utiliser un ordinateur pour passer cet examen.",
     i2: "Pour vous connecter, saisissez votre <strong>nom complet, votre adresse e-mail universitaire et le code d\u2019acc\u00e8s</strong> qui a d\u00e9j\u00e0 \u00e9t\u00e9 envoy\u00e9 \u00e0 votre adresse e-mail universitaire.",
-    i3: "L\u2019examen dure environ 30 minutes. Chaque question a son propre minuteur et il est impossible de revenir en arri\u00e8re. Vous aurez une <strong>pause d\u2019une minute</strong> apr\u00e8s chaque s\u00e9rie de 10 questions.",
-    i4: "L\u2019examen comprend deux types de questions\u00a0: 27 questions \u00e0 choix multiples et 3 questions de r\u00e9daction (30 questions au total).",
+    i3: "L\u2019examen dure environ 60 minutes. Chaque question a son propre minuteur et il est impossible de revenir en arri\u00e8re. Vous aurez une <strong>pause d\u2019une minute</strong> apr\u00e8s chaque s\u00e9rie de 10 questions.",
+    i4: "L\u2019examen comprend deux types de questions\u00a0: 17 questions \u00e0 choix multiples et 3 questions de r\u00e9daction (20 questions au total).",
     notesH: "\u26a0\ufe0f Remarques importantes\u00a0:",
     n1: "Chaque \u00e9tudiant n\u2019a <strong>qu\u2019une seule chance</strong> de passer cet examen.",
-    n2: "Le minuteur est de 40 secondes pour chaque question \u00e0 choix multiples et de 200 secondes pour chaque question demandant une r\u00e9daction.",
+    n2: "Le minuteur est de 2 minutes pour chaque question \u00e0 choix multiples et de 8 minutes pour chaque question demandant une r\u00e9daction.",
     n3: "L\u2019examen se d\u00e9roule en plein \u00e9cran. Le copier-coller est d\u00e9sactiv\u00e9.",
     n4: "<strong>Attention\u00a0!</strong> Changer d\u2019onglet ou de fen\u00eatre, ou quitter le plein \u00e9cran, d\u00e9clenchera un avertissement \u00e0 l\u2019\u00e9cran et sera enregistr\u00e9 par le syst\u00e8me. Si cela se produit trois fois, ce site soumettra automatiquement vos r\u00e9ponses et mettra fin \u00e0 l\u2019examen imm\u00e9diatement.",
     n5: "L\u2019utilisation d\u2019un assistant d\u2019IA (par ex. ChatGPT, Gemini, Claude ou outils similaires) ou de tout moteur de recherche (par ex. Google) est <strong>interdit</strong>.",
@@ -197,17 +188,12 @@ const T = {
     luck: "Bonne chance\u00a0! \ud83d\ude42",
     videoH: "Tutoriel vid\u00e9o",
     gradeH: "Comment l\u2019examen est-il not\u00e9\u00a0?",
-    gradeBody: "<p>L\u2019examen est not\u00e9 sur <strong>100 points</strong>\u00a0: 27 questions \u00e0 choix multiples (40 points au total, soit environ 1,5 point chacune) et 3 questions de r\u00e9daction (20 points chacune, soit 60 points au total).</p><ul><li><strong>Choix multiples\u00a0:</strong> corrig\u00e9es automatiquement. Une bonne r\u00e9ponse rapporte tous les points. Une mauvaise r\u00e9ponse, l\u2019absence de r\u00e9ponse ou une r\u00e9ponse donn\u00e9e apr\u00e8s la fin du minuteur rapporte 0. Il n\u2019y a pas de points n\u00e9gatifs.</li><li><strong>R\u00e9dactions\u00a0:</strong> corrig\u00e9es par votre enseignant apr\u00e8s l\u2019examen, sur 20 points chacune\u00a0: exactitude du contenu (10), profondeur et exhaustivit\u00e9 (7), organisation et clart\u00e9 (3). Une r\u00e9daction vide rapporte 0.</li></ul>",
+    gradeBody: "<p>L\u2019examen est not\u00e9 sur <strong>100 points</strong>\u00a0: 17 questions \u00e0 choix multiples (40 points au total, soit environ 2,4 point chacune) et 3 questions de r\u00e9daction (20 points chacune, soit 60 points au total).</p><ul><li><strong>Choix multiples\u00a0:</strong> corrig\u00e9es automatiquement. Une bonne r\u00e9ponse rapporte tous les points. Une mauvaise r\u00e9ponse, l\u2019absence de r\u00e9ponse ou une r\u00e9ponse donn\u00e9e apr\u00e8s la fin du minuteur rapporte 0. Il n\u2019y a pas de points n\u00e9gatifs.</li><li><strong>R\u00e9dactions\u00a0:</strong> corrig\u00e9es par votre enseignant apr\u00e8s l\u2019examen, sur 20 points chacune\u00a0: exactitude du contenu (10), profondeur et exhaustivit\u00e9 (7), organisation et clart\u00e9 (3). Une r\u00e9daction vide rapporte 0.</li></ul>",
     signH: "Connexion",
     tutorial: "Regardez ce court tutoriel avant de commencer.",
     name: "Nom complet", email: "E-mail universitaire", code: "Code d’accès",
     codehelp: "Votre code personnel a été envoyé à votre adresse e-mail universitaire.",
     start: "Commencer l’examen", submit: "Valider la réponse",
-    demoBtn: "Essayer la démo (une seule fois)",
-    demoNote: "La démo est un court examen d’entraînement. Elle n’est pas notée, ne peut être faite qu’une seule fois et n’utilise pas votre tentative d’examen réelle.",
-    demoUsed: "Vous avez déjà utilisé votre démo.",
-    demoEnd: "Démo terminée. Rechargez cette page pour commencer l’examen réel.",
-    reload: "Recharger la page", demoTag: "DÉMO",
     pauseTitle: "Pause",
     pauseText: "Faites une courte pause. L’examen reprendra automatiquement lorsque le compte à rebours atteindra zéro.",
     pauseNote: "Votre prochaine question s’affichera d’elle-même.",
@@ -262,27 +248,18 @@ const show = id => {
 };
 const words = t => (t.trim().match(/\S+/g) || []).length;
 
-let demoMode = false;
-async function startExam(demo) {
+$('go').onclick = async () => {
+  try { if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen(); } catch (e) {} // needs this click as the user gesture
   email = $('email').value.trim().toLowerCase();
   $('err').textContent = '';
-  // Demo: one time per student (remembered in this browser). 'started' lets a reload resume it; 'done' blocks it.
-  if (demo && store.get('demo:' + email) === 'done') { $('err').textContent = t('demoUsed'); return; }
-  try { if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen(); } catch (e) {} // needs this click as the user gesture
-  demoMode = demo;
-  const tokKey = (demo ? 'tokdemo:' : 'tok:') + email;
   try {
-    if (!demo && $('restart').checked) for (let i = BREAK_EVERY + 1; i <= 100; i += BREAK_EVERY) store.set('brk:' + email + ':' + i, ''); // admin restart: forget old breaks
-    const d = await call({ action: 'start', name: $('name').value, email, code: $('code').value, token: store.get(tokKey) || '',
-      restart: demo ? false : $('restart').checked, set: demo ? 'DEMO' : $('set').value });
-    if (d.token) { tok = d.token; store.set(tokKey, tok); } else tok = store.get(tokKey);
-    if (demo) store.set('demo:' + email, 'started');
+    if ($('restart').checked) for (let i = BREAK_EVERY + 1; i <= 100; i += BREAK_EVERY) store.set('brk:' + email + ':' + i, ''); // admin restart: forget old breaks
+    const d = await call({ action: 'start', name: $('name').value, email, code: $('code').value, token: store.get('tok:' + email) || '',
+      restart: $('restart').checked, set: $('set').value });
+    if (d.token) { tok = d.token; store.set('tok:' + email, tok); } else tok = store.get('tok:' + email);
     route(d);
   } catch (e) { $('err').textContent = tr(e.message); if (document.fullscreenElement) document.exitFullscreen(); }
-}
-$('go').onclick = () => startExam(false);
-$('demo').onclick = () => startExam(true);
-$('again').onclick = () => location.reload();
+};
 
 // Decides whether to show the break screen before the next question (after every BREAK_EVERY questions).
 // The break end time is saved, so reloading the page during a break does not skip or restart it.
@@ -308,14 +285,9 @@ function pause(d, end) {
 
 function render(d) {
   clearInterval(timer);
-  if (d.done) {
-    $('bar').hidden = true; show('end');
-    $('again').hidden = !demoMode;
-    if (demoMode) { store.set('demo:' + email, 'done'); $('end').querySelector('p').textContent = t('demoEnd'); }
-    return;
-  }
+  if (d.done) { $('bar').hidden = true; show('end'); return; }
   show('quiz'); busy = false;
-  cur = d.idx; $('count').textContent = t('qcount', d.idx, d.total) + (demoMode ? ' \u00b7 ' + t('demoTag') : '');
+  cur = d.idx; $('count').textContent = t('qcount', d.idx, d.total);
   $('qtext').textContent = d.text;
   const box = $('ans'); box.innerHTML = '';
   minWords = 0;
