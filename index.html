@@ -108,7 +108,7 @@ button.sec{background:#fff;color:var(--accent);border:1px solid var(--accent);ma
   <div id="err" role="alert"></div>
 </main>
 <script>
-const API = 'PASTE_YOUR_WORKER_URL_HERE';
+const API = 'https://tal-exam.pkningrum-edu.workers.dev/';
 const $ = id => document.getElementById(id);
 const showAdmin = () => { $('adminbox').hidden = location.hash !== '#admin'; }; // admin options appear only on the .../#admin address
 showAdmin(); window.addEventListener('hashchange', showAdmin);
@@ -125,7 +125,7 @@ const TUTORIAL = { en: 'Exam_Online_Tutorial.mp4', fr: '' };
 const T = {
   en: {
     i3: "The exam consists of two types of question: 17 multiple-choice and 3 essay questions (20 questions in total).",
-    i4: "The exam takes up to about 1 hour, depending on how quickly you answer. Each question has its own timer and you cannot go back. You will get a <strong>60-second break</strong> after the first 10 questions.",
+    i4: "The exam takes up to about 1 hour, depending on how quickly you answer. Each question has its own timer and you cannot go back.",
     i5: "Before the real exam, you can try <strong>one</strong> practice run (a few sample questions, not graded) using the same email address and access code. Use the \u201cTry a practice run\u201d button below the sign-in form.",
     n1: "Each student will only have <strong>one chance</strong> to take the real exam (the practice run is not counted).",
     n2: "The timer is <strong>2 minutes</strong> for each multiple-choice question and <strong>8 minutes</strong> for each essay question.",
@@ -164,7 +164,7 @@ const T = {
   },
   fr: {
     i3: "L\u2019examen comprend deux types de questions\u00a0: 17 questions \u00e0 choix multiples et 3 questions de r\u00e9daction (20 questions au total).",
-    i4: "L\u2019examen dure jusqu\u2019\u00e0 environ 1 heure, selon votre rapidit\u00e9. Chaque question a son propre minuteur et il est impossible de revenir en arri\u00e8re. Vous aurez une <strong>pause de 60 secondes</strong> apr\u00e8s les 10 premi\u00e8res questions.",
+    i4: "L\u2019examen dure jusqu\u2019\u00e0 environ 1 heure, selon votre rapidit\u00e9. Chaque question a son propre minuteur et il est impossible de revenir en arri\u00e8re.",
     i5: "Avant l\u2019examen r\u00e9el, vous pouvez faire <strong>un seul</strong> essai (quelques questions d\u2019exemple, non not\u00e9es) avec la m\u00eame adresse e-mail et le m\u00eame code d\u2019acc\u00e8s. Utilisez le bouton \u00ab\u00a0Faire un essai\u00a0\u00bb sous le formulaire de connexion.",
     n1: "Chaque \u00e9tudiant n\u2019a <strong>qu\u2019une seule chance</strong> de passer l\u2019examen r\u00e9el (l\u2019essai n\u2019est pas comptabilis\u00e9).",
     n2: "Le minuteur est de <strong>2 minutes</strong> pour chaque question \u00e0 choix multiples et de <strong>8 minutes</strong> pour chaque question de r\u00e9daction.",
