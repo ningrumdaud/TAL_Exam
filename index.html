@@ -28,6 +28,18 @@ button:disabled{opacity:.45;cursor:not-allowed}
 details{margin-top:20px;color:var(--mute)}
 #quiz{user-select:none;-webkit-user-select:none}
 #quiz textarea{user-select:text;-webkit-user-select:text}
+#tutorial video,#tutorial iframe{display:block;width:100%;aspect-ratio:16/9;border:0;border-radius:6px;margin-top:8px;background:#000}
+h3{margin:26px 0 8px}
+h4{margin:20px 0 6px}
+ul{padding-left:20px;margin:8px 0}
+li{margin:6px 0}
+hr{border:0;border-top:1px solid var(--line);margin:26px 0 4px}
+#grading{margin-top:0}
+#grading summary{cursor:pointer;font-weight:600}
+#grading ul{padding-left:20px;margin:8px 0}
+.lang{float:right;display:flex;gap:6px}
+.lang button{margin:0;padding:4px 10px;background:transparent;color:var(--accent);border:1px solid var(--line);font-size:14px}
+.lang button[aria-pressed=true]{background:var(--accent);color:#fff}
 #warn{background:#fbeae6;color:var(--warn);border:1px solid #e3b4a9;border-radius:6px;padding:10px 12px;margin-bottom:16px}
 #mark{position:fixed;inset:-50%;display:flex;flex-wrap:wrap;gap:60px 90px;transform:rotate(-20deg);opacity:.07;pointer-events:none;font:600 18px sans-serif;z-index:5;overflow:hidden}
 @media (prefers-reduced-motion:reduce){#bar{transition:none}}
@@ -38,57 +50,49 @@ details{margin-top:20px;color:var(--mute)}
 <div id="mark" aria-hidden="true"></div>
 <main>
   <section id="login" class="card">
-    <h1>Online Exam - Introduction to NLP (Y4GEE34T)</h1>
-    <h3>Instructions</h3>
-    <p>To sign in, enter your <strong>full name, university email address and the access code</strong> that has already been sent to your university email address.</p>
-    <p>The exam will take around 30 minutes to complete. Each question has its own timer and you cannot go back.</p>
-    <p>The exam consists of two types of question: 27 Multiple choice and 3 Essay questions (30 questions in total).</p>
-
-    <h4>⚠️ Important notes:</h4>
-      <ul>
-        <li>Each student will only have <strong>one chance</strong> to take this exam.</li>
-        <li>The exam runs in fullscreen. Copying and pasting are disabled.</li>
-        <li><strong>Be careful!</strong> Switching tabs or windows, or leaving fullscreen, will trigger a warning on your screen and will be recorded by the system. If you do this three times, this website will forcefully submit your answer and complete the exam instantly.</li>
-        <li>Using an AI assistant (e.g. ChatGPT, Gemini, Claude or similar tools) or any search engine (e.g. Google) <strong>is not allowed</strong>.</li>
-        <li>You must do the exam yourself; working together is <strong>prohibited</strong>. Moreover, each student will most likely receive a different set of questions because the system has a large question bank.</li>
-      </ul>
-    <p>Good luck! 🙂</p>
-    
-    <h4>Video Tutorial</h4>
-    <video width="600" controls>
-    <source src="Exam_Online_Tutorial.mp4" type="video/mp4">
-    </video>
-
-    <h3>How is the exam graded?</h3>
-    <p>The exam is scored out of <strong>100 points</strong>: 27 multiple-choice questions (40 points in total, about 1.5 points each) and 3 essay questions (20 points each, 60 points in total).</p>
-      <ul>
-        <li><strong>Multiple choice:</strong> marked automatically. A correct answer earns the full points. A wrong answer, no answer, or an answer after the timer ends earns 0. There is no negative marking.</li>
-        <li><strong>Essays:</strong> marked by your instructor after the exam, out of 20 points each: accuracy of content (10), depth and completeness (7), organisation and clarity (3). An empty essay earns 0.</li>
-      </ul>
+    <div class="lang" role="group" aria-label="Language"><button type="button" data-lang="en">EN</button><button type="button" data-lang="fr">FR</button></div>
+    <h1 data-i18n="title"></h1>
+    <h3 data-i18n="instrH"></h3>
+    <p data-i18n="i1"></p>
+    <p data-i18n="i2"></p>
+    <p data-i18n="i3"></p>
+    <p data-i18n="i4"></p>
+    <h4 data-i18n="notesH"></h4>
+    <ul>
+      <li data-i18n="n1"></li>
+      <li data-i18n="n2"></li>
+      <li data-i18n="n3"></li>
+      <li data-i18n="n4"></li>
+      <li data-i18n="n5"></li>
+      <li data-i18n="n6"></li>
+    </ul>
+    <p data-i18n="luck"></p>
+    <h4 data-i18n="videoH"></h4>
+    <div id="tutorial"></div>
+    <h3 data-i18n="gradeH"></h3>
+    <div id="grading" data-i18n="gradeBody"></div>
     <hr>
-
-    <h1>SIGN IN</h1>
-      
-    <label for="name">Full name</label><input id="name" type="text" autocomplete="name">
-    <label for="email">University email</label><input id="email" type="email" autocomplete="email">
-    <label for="code">Access code</label><input id="code" type="text" autocomplete="off" spellcheck="false" aria-describedby="codehelp">
-    <p id="codehelp" style="color:var(--mute);margin:4px 0 0">Your personal code was sent to your university email.</p>
+    <h3 data-i18n="signH"></h3>
+    <label for="name" data-i18n="name"></label><input id="name" type="text" autocomplete="name">
+    <label for="email" data-i18n="email"></label><input id="email" type="email" autocomplete="email">
+    <label for="code" data-i18n="code"></label><input id="code" type="text" autocomplete="off" spellcheck="false" aria-describedby="codehelp">
+    <p id="codehelp" data-i18n="codehelp" style="color:var(--mute);margin:4px 0 0"></p>
     <details id="adminbox" hidden><summary>Admin test</summary>
       <label><input id="restart" type="checkbox"> Restart my test attempt</label>
-      <label for="set">Set</label><select id="set"><option value="">Auto</option><option>A</option><option>B</option><option>C</option><option>D</option><option>Demo</option></select>
+      <label for="set">Set</label><select id="set"><option value="">Auto</option><option>A</option><option>B</option><option>C</option><option>D</option><option>DEMO</option></select>
     </details>
-    <button id="go">Start exam</button>
+    <button id="go" data-i18n="start"></button>
   </section>
   <section id="quiz" class="card" hidden>
     <div id="warn" role="alert" hidden></div>
     <div class="meta"><span id="count"></span><span id="clock"></span></div>
     <p id="qtext"></p>
     <div id="ans"></div>
-    <button id="next">Submit answer</button>
+    <button id="next" data-i18n="submit"></button>
   </section>
   <section id="end" class="card" hidden>
-    <h1>Exam complete</h1>
-    <p>Your answers have been recorded. You can close this page.</p>
+    <h1 data-i18n="endTitle"></h1>
+    <p data-i18n="endText"></p>
   </section>
   <div id="err" role="alert"></div>
 </main>
@@ -97,11 +101,107 @@ const API = 'https://tal-exam.pkningrum-edu.workers.dev/';
 const $ = id => document.getElementById(id);
 const showAdmin = () => { $('adminbox').hidden = location.hash !== '#admin'; }; // admin options appear only on the .../#admin address
 showAdmin(); window.addEventListener('hashchange', showAdmin);
+
 const store = {
   get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } },
   set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} }
 };
-let tok = '', email = '', timer = null, deadline = 0, total = 1, minWords = 0, busy = false;
+
+// Tutorial video on the opening page, one per language (French falls back to English if empty). Use an embed link
+// (e.g. https://www.youtube.com/embed/VIDEO_ID) or a video file in this repo (e.g. tutorial.mp4). Leave both empty to hide it.
+const TUTORIAL = { en: 'Exam_Online_Tutorial.mp4', fr: '' };
+
+const T = {
+  en: {
+    title: "Online Exam - Introduction to NLP (Y4GEE34T)",
+    instrH: "Instructions",
+    i1: "Using a computer to take this exam is highly recommended.",
+    i2: "To sign in, enter your <strong>full name, university email address and the access code</strong> that has already been sent to your university email address.",
+    i3: "The exam will take around 30 minutes to complete. Each question has its own timer and you cannot go back.",
+    i4: "The exam consists of two types of question: 27 multiple-choice and 3 essay questions (30 questions in total).",
+    notesH: "\u26a0\ufe0f Important notes:",
+    n1: "Each student will only have <strong>one chance</strong> to take this exam.",
+    n2: "The timer is 40 seconds for each multiple-choice question and 200 seconds for each essay question.",
+    n3: "The exam runs in fullscreen. Copying and pasting are disabled.",
+    n4: "<strong>Be careful!</strong> Switching tabs or windows, or leaving fullscreen, will trigger a warning on your screen and will be recorded by the system. If you do this three times, this website will forcefully submit your answers and complete the exam instantly.",
+    n5: "Using an AI assistant (e.g. ChatGPT, Gemini, Claude or similar tools) or any search engine (e.g. Google) <strong>is not allowed</strong>.",
+    n6: "You must do the exam yourself; working together is <strong>prohibited</strong>. Moreover, each student will most likely receive a different set of questions because the system has a large question bank.",
+    luck: "Good luck! \ud83d\ude42",
+    videoH: "Video Tutorial",
+    gradeH: "How is the exam graded?",
+    gradeBody: "<p>The exam is scored out of <strong>100 points</strong>: 27 multiple-choice questions (40 points in total, about 1.5 points each) and 3 essay questions (20 points each, 60 points in total).</p><ul><li><strong>Multiple choice:</strong> marked automatically. A correct answer earns the full points. A wrong answer, no answer, or an answer after the timer ends earns 0. There is no negative marking.</li><li><strong>Essays:</strong> marked by your instructor after the exam, out of 20 points each: accuracy of content (10), depth and completeness (7), organisation and clarity (3). An empty essay earns 0.</li></ul>",
+    signH: "Sign in",
+    tutorial: "Watch this short tutorial before you start.",
+    name: "Full name", email: "University email", code: "Access code",
+    codehelp: "Your personal code was sent to your university email.",
+    start: "Start exam", submit: "Submit answer",
+    endTitle: "Exam complete", endText: "Your answers have been recorded. You can close this page.",
+    qcount: "Question {a} of {b}", words: "{a} words", wordsOf: "{a} of {b} words", yourAnswer: "Your answer",
+    warn: "Warning {a} of {b}: leaving the exam window is recorded. At {b} your exam is submitted automatically.",
+    locked: "Your exam was submitted automatically because you left the exam window too many times.",
+    retry: " Check your connection, then press Submit answer."
+  },
+  fr: {
+    title: "Examen en ligne \u2013 Introduction au TAL (Y4GEE34T)",
+    instrH: "Consignes",
+    i1: "Il est vivement recommand\u00e9 d\u2019utiliser un ordinateur pour passer cet examen.",
+    i2: "Pour vous connecter, saisissez votre <strong>nom complet, votre adresse e-mail universitaire et le code d\u2019acc\u00e8s</strong> qui a d\u00e9j\u00e0 \u00e9t\u00e9 envoy\u00e9 \u00e0 votre adresse e-mail universitaire.",
+    i3: "L\u2019examen dure environ 30 minutes. Chaque question a son propre minuteur et il est impossible de revenir en arri\u00e8re.",
+    i4: "L\u2019examen comprend deux types de questions\u00a0: 27 questions \u00e0 choix multiples et 3 questions de r\u00e9daction (30 questions au total).",
+    notesH: "\u26a0\ufe0f Remarques importantes\u00a0:",
+    n1: "Chaque \u00e9tudiant n\u2019a <strong>qu\u2019une seule chance</strong> de passer cet examen.",
+    n2: "Le minuteur est de 40 secondes pour chaque question \u00e0 choix multiples et de 200 secondes pour chaque question de r\u00e9daction.",
+    n3: "L\u2019examen se d\u00e9roule en plein \u00e9cran. Le copier-coller est d\u00e9sactiv\u00e9.",
+    n4: "<strong>Attention\u00a0!</strong> Changer d\u2019onglet ou de fen\u00eatre, ou quitter le plein \u00e9cran, d\u00e9clenchera un avertissement \u00e0 l\u2019\u00e9cran et sera enregistr\u00e9 par le syst\u00e8me. Si cela se produit trois fois, ce site soumettra automatiquement vos r\u00e9ponses et mettra fin \u00e0 l\u2019examen imm\u00e9diatement.",
+    n5: "L\u2019utilisation d\u2019un assistant d\u2019IA (par ex. ChatGPT, Gemini, Claude ou outils similaires) ou de tout moteur de recherche (par ex. Google) est <strong>interdite</strong>.",
+    n6: "Vous devez passer l\u2019examen seul(e)\u00a0; travailler \u00e0 plusieurs est <strong>interdit</strong>. De plus, chaque \u00e9tudiant recevra tr\u00e8s probablement des questions diff\u00e9rentes, car le syst\u00e8me dispose d\u2019une grande banque de questions.",
+    luck: "Bonne chance\u00a0! \ud83d\ude42",
+    videoH: "Tutoriel vid\u00e9o",
+    gradeH: "Comment l\u2019examen est-il not\u00e9\u00a0?",
+    gradeBody: "<p>L\u2019examen est not\u00e9 sur <strong>100 points</strong>\u00a0: 27 questions \u00e0 choix multiples (40 points au total, soit environ 1,5 point chacune) et 3 questions de r\u00e9daction (20 points chacune, soit 60 points au total).</p><ul><li><strong>Choix multiples\u00a0:</strong> corrig\u00e9es automatiquement. Une bonne r\u00e9ponse rapporte tous les points. Une mauvaise r\u00e9ponse, l\u2019absence de r\u00e9ponse ou une r\u00e9ponse donn\u00e9e apr\u00e8s la fin du minuteur rapporte 0. Il n\u2019y a pas de points n\u00e9gatifs.</li><li><strong>R\u00e9dactions\u00a0:</strong> corrig\u00e9es par votre enseignant apr\u00e8s l\u2019examen, sur 20 points chacune\u00a0: exactitude du contenu (10), profondeur et exhaustivit\u00e9 (7), organisation et clart\u00e9 (3). Une r\u00e9daction vide rapporte 0.</li></ul>",
+    signH: "Connexion",
+    tutorial: "Regardez ce court tutoriel avant de commencer.",
+    name: "Nom complet", email: "E-mail universitaire", code: "Code d’accès",
+    codehelp: "Votre code personnel a été envoyé à votre adresse e-mail universitaire.",
+    start: "Commencer l’examen", submit: "Valider la réponse",
+    endTitle: "Examen terminé", endText: "Vos réponses ont été enregistrées. Vous pouvez fermer cette page.",
+    qcount: "Question {a} sur {b}", words: "{a} mots", wordsOf: "{a} sur {b} mots", yourAnswer: "Votre réponse",
+    warn: "Avertissement {a} sur {b}\u00a0: quitter la fenêtre d’examen est enregistré. À {b}, votre examen est remis automatiquement.",
+    locked: "Votre examen a été remis automatiquement car vous avez quitté la fenêtre d’examen trop de fois.",
+    retry: " Vérifiez votre connexion, puis cliquez sur « Valider la réponse »."
+  }
+};
+// Messages sent by the server (Code.gs stays in English) are translated here when French is selected.
+const SERVER_FR = [
+  [/^Email or access code not recognised\..*$/, "E-mail ou code d’accès non reconnu."],
+  [/^Too many wrong attempts\..*$/, "Trop de tentatives incorrectes. Attendez 15 minutes ou contactez votre enseignant."],
+  [/^Please enter your name\..*$/, "Veuillez saisir votre nom."],
+  [/^This exam was already started\..*$/, "Cet examen a déjà été commencé. Rouvrez-le dans le même navigateur ou contactez votre enseignant."],
+  [/^The exam opens on (.*)\.$/, "L’examen ouvre le $1."],
+  [/^The exam closed on (.*)\.$/, "L’examen est clos depuis le $1."],
+  [/^No questions found for set.*$/, "Aucune question trouvée pour cette série."],
+  [/^Invalid set\..*$/, "Série non valide."],
+  [/^(No active exam|Invalid session)\..*$/, "Session d’examen introuvable. Rechargez la page et reconnectez-vous."]
+];
+let lang = store.get('lang') || ((navigator.language || '').toLowerCase().startsWith('fr') ? 'fr' : 'en');
+const t = (k, a, b) => (T[lang][k] || T.en[k]).replace(/\{a\}/g, a).replace(/\{b\}/g, b);
+const tr = m => { if (lang !== 'fr') return m; const r = SERVER_FR.find(x => x[0].test(m)); return r ? m.replace(r[0], r[1]) : m; };
+
+function applyLang() {
+  document.documentElement.lang = lang; document.title = t('title');
+  document.querySelectorAll('[data-i18n]').forEach(e => e.innerHTML = t(e.dataset.i18n));
+  document.querySelectorAll('.lang button').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === lang));
+  const box = $('tutorial'), u = TUTORIAL[lang] || TUTORIAL.en; box.innerHTML = '';
+  if (u) {
+    const isFile = /\.(mp4|webm)$/i.test(u), v = document.createElement(isFile ? 'video' : 'iframe');
+    v.src = u; v.title = t('tutorial');
+    if (isFile) v.controls = true; else v.allowFullscreen = true;
+    box.append(v);
+  }
+}
+document.querySelectorAll('.lang button').forEach(b => b.onclick = () => { lang = b.dataset.lang; store.set('lang', lang); applyLang(); });
+applyLang();
+let cur = 0, tok = '', email = '', timer = null, deadline = 0, total = 1, minWords = 0, busy = false;
 
 async function call(body) {
   const r = await fetch(API, { method: 'POST', body: JSON.stringify(body) }); // no custom headers: avoids CORS preflight
@@ -121,7 +221,7 @@ $('go').onclick = async () => {
       restart: $('restart').checked, set: $('set').value });
     if (d.token) { tok = d.token; store.set('tok:' + email, tok); } else tok = store.get('tok:' + email);
     render(d);
-  } catch (e) { $('err').textContent = e.message; if (document.fullscreenElement) document.exitFullscreen(); }
+  } catch (e) { $('err').textContent = tr(e.message); if (document.fullscreenElement) document.exitFullscreen(); }
 };
 
 function render(d) {
@@ -129,15 +229,15 @@ function render(d) {
   if (d.done) { $('bar').hidden = true; show('end'); return; }
   show('quiz'); busy = false;
   if (!$('mark').childElementCount) for (let i = 0; i < 80; i++) { const m = document.createElement('span'); m.textContent = email; $('mark').append(m); } // faint watermark with the student's email
-  $('count').textContent = 'Question ' + d.idx + ' of ' + d.total;
+  cur = d.idx; $('count').textContent = t('qcount', d.idx, d.total);
   $('qtext').textContent = d.text;
   const box = $('ans'); box.innerHTML = '';
   minWords = 0;
   if (d.type === 'essay') {
     const m = d.text.match(/minimum\s+(\d+)\s+words/i); minWords = m ? +m[1] : 0;
-    const ta = document.createElement('textarea'); ta.id = 'essay'; ta.setAttribute('aria-label', 'Your answer');
+    const ta = document.createElement('textarea'); ta.id = 'essay'; ta.setAttribute('aria-label', t('yourAnswer'));
     const hint = document.createElement('p'); hint.style.color = 'var(--mute)';
-    ta.oninput = () => { const n = words(ta.value); hint.textContent = n + (minWords ? ' of ' + minWords : '') + ' words'; $('next').disabled = n < minWords; };
+    ta.oninput = () => { const n = words(ta.value); hint.textContent = minWords ? t('wordsOf', n, minWords) : t('words', n); $('next').disabled = n < minWords; };
     box.append(ta, hint); ta.oninput();
   } else {
     d.choices.forEach(c => {
@@ -167,8 +267,8 @@ async function submit(auto) {
   const ta = $('essay'), pick = document.querySelector('input[name=c]:checked');
   const answer = ta ? ta.value : (pick ? pick.value : '');
   $('next').disabled = true; $('err').textContent = '';
-  try { render(await call({ action: 'answer', email, token: tok, answer })); }
-  catch (e) { $('err').textContent = e.message + ' Check your connection, then press Submit answer.'; busy = false; $('next').disabled = false; }
+  try { render(await call({ action: 'answer', email, token: tok, q: cur, answer })); }
+  catch (e) { $('err').textContent = tr(e.message) + t('retry'); busy = false; $('next').disabled = false; }
 }
 $('next').onclick = () => submit(false);
 
@@ -181,10 +281,10 @@ async function report(event) {
     const d = await call({ action: 'flag', email, token: tok, event });
     if (d.locked) {
       render({ done: true });
-      $('end').querySelector('p').textContent = 'Your exam was submitted automatically because you left the exam window too many times.';
+      $('end').querySelector('p').textContent = t('locked');
     } else if (d.count) {
       const w = $('warn'); w.hidden = false;
-      w.textContent = 'Warning ' + d.count + ' of ' + d.max + ': leaving the exam window is recorded. At ' + d.max + ' your exam is submitted automatically.';
+      w.textContent = t('warn', d.count, d.max);
     }
   } catch (e) {}
 }
