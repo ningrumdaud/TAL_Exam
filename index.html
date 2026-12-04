@@ -1,146 +1,353 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Exam admin</title>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Online Exam</title>
 <style>
-body{font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;max-width:900px;margin:30px auto;padding:0 16px;color:#1d2733;background:#f3f5f7}
-.card{background:#fff;border:1px solid #cfd7de;border-radius:8px;padding:20px;margin:16px 0}
-h1{margin:0 0 8px}h2{margin:0 0 8px;font-size:18px}
-input,select,button{font:inherit;padding:8px 10px;border:1px solid #cfd7de;border-radius:6px}
-button{background:#1f6f78;color:#fff;border:0;cursor:pointer;font-weight:600}
-button.sec{background:#fff;color:#1f6f78;border:1px solid #cfd7de}
-button:disabled{opacity:.5;cursor:not-allowed}
-.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
-.top{display:flex;justify-content:space-between;align-items:center}
-table{border-collapse:collapse;width:100%;font-size:14px}th,td{border-bottom:1px solid #e3e8ec;padding:6px 8px;text-align:left}
-.err{color:#b3402a}#msg{min-height:1.5em;font-weight:600}
-label{display:block;font-weight:600}
-dialog{border:0;border-radius:10px;padding:0;max-width:480px;width:calc(100% - 32px);box-shadow:0 12px 40px rgba(0,0,0,.3)}
-dialog::backdrop{background:rgba(20,30,40,.55)}
-dialog form{padding:22px 24px 18px;border-top:6px solid #cfd7de;border-radius:10px}
-dialog.ok form{border-top-color:#2e7d4f}dialog.bad form{border-top-color:#b3402a}dialog.ask form{border-top-color:#1f6f78}
-dialog h2{margin:0 0 8px}dialog.ok h2{color:#2e7d4f}dialog.bad h2{color:#b3402a}
-#pbody{white-space:pre-line;margin:0 0 16px}
-#msg{min-height:1.4em;margin:0 0 8px;color:#5d6b7a;font-weight:400}
-</style></head>
+:root{--bg:#f3f5f7;--ink:#1d2733;--mute:#5d6b7a;--line:#cfd7de;--accent:#1f6f78;--warn:#b3402a;--card:#fff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+#bar{position:fixed;top:0;left:0;height:6px;width:100%;background:var(--accent);transform-origin:left;transition:transform .25s linear,background .3s}
+#bar.low{background:var(--warn)}
+main{max-width:680px;margin:0 auto;padding:48px 20px}
+h1{font:600 28px/1.2 Georgia,serif;margin:0 0 8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:24px}
+label{display:block;margin:16px 0 4px;font-weight:600}
+input[type=text],input[type=email],textarea,select{width:100%;padding:10px;border:1px solid var(--line);border-radius:6px;font:inherit}
+textarea{min-height:220px;resize:vertical}
+button{margin-top:20px;padding:11px 22px;border:0;border-radius:6px;background:var(--accent);color:#fff;font:600 16px inherit;cursor:pointer}
+button:disabled{opacity:.45;cursor:not-allowed}
+:focus-visible{outline:3px solid #7fb8bf;outline-offset:2px}
+.meta{display:flex;justify-content:space-between;color:var(--mute);margin-bottom:16px}
+#clock{font-variant-numeric:tabular-nums;font-weight:600}
+#qtext{font:400 21px/1.45 Georgia,serif;margin:0 0 20px}
+.opt{display:flex;gap:10px;align-items:flex-start;padding:12px;border:1px solid var(--line);border-radius:6px;margin:8px 0;cursor:pointer;font-weight:400}
+.opt:has(input:checked){border-color:var(--accent);background:#eaf4f5}
+#err{color:var(--warn);margin-top:12px;min-height:1.4em}
+details{margin-top:20px;color:var(--mute)}
+#quiz{user-select:none;-webkit-user-select:none}
+#quiz textarea{user-select:text;-webkit-user-select:text}
+#tutorial video,#tutorial iframe{display:block;width:100%;aspect-ratio:16/9;border:0;border-radius:6px;margin-top:8px;background:#000}
+h3{margin:26px 0 8px}
+h4{margin:20px 0 6px}
+ul{padding-left:20px;margin:8px 0}
+li{margin:6px 0}
+hr{border:0;border-top:1px solid var(--line);margin:26px 0 4px}
+#grading{margin-top:0}
+#grading summary{cursor:pointer;font-weight:600}
+#grading ul{padding-left:20px;margin:8px 0}
+.lang{float:right;display:flex;gap:6px}
+.lang button{margin:0;padding:4px 10px;background:transparent;color:var(--accent);border:1px solid var(--line);font-size:14px}
+.lang button[aria-pressed=true]{background:var(--accent);color:#fff}
+button.sec{background:#fff;color:var(--accent);border:1px solid var(--accent);margin-left:8px}
+#pbadge{width:fit-content;background:#eaf4f5;color:var(--accent);border:1px solid var(--accent);border-radius:99px;padding:2px 12px;font-size:13px;font-weight:600;margin-bottom:12px}
+#btext{font-size:20px}
+#warn{background:#fbeae6;color:var(--warn);border:1px solid #e3b4a9;border-radius:6px;padding:10px 12px;margin-bottom:16px}
+#mark{position:fixed;inset:-50%;display:flex;flex-wrap:wrap;gap:60px 90px;transform:rotate(-20deg);opacity:.07;pointer-events:none;font:600 18px sans-serif;z-index:5;overflow:hidden}
+@media (prefers-reduced-motion:reduce){#bar{transition:none}}
+</style>
+</head>
 <body>
-<h1>Admin Control - TAL Exam</h1>
-
-<section id="login" class="card">
-  <form id="lf">
-    <label for="key">Admin or staff key</label>
-    <div class="row"><input id="key" type="password" autocomplete="off" size="34" required><button id="in">Sign in</button></div>
-  </form>
-  <p id="lerr" class="err" role="alert"></p>
-</section>
-
-<div id="panel" hidden>
-  <div class="top"><span id="who">Signed in</span><button id="so" class="sec" type="button">Sign out</button></div>
-
-  <section class="card"><h2>Progress</h2>
-    <div class="row"><button id="st" type="button">Refresh progress</button> <button id="ls" class="sec" type="button">List students</button> <button id="dl" class="sec" type="button">Download results (CSV)</button></div>
+<div id="bar" hidden></div>
+<div id="mark" aria-hidden="true"></div>
+<main>
+  <section id="login" class="card">
+    <div class="lang" role="group" aria-label="Language"><button type="button" data-lang="en">EN</button><button type="button" data-lang="fr">FR</button></div>
+    <h1 data-i18n="title"></h1>
+    <h3 data-i18n="instrH"></h3>
+    <p data-i18n="i1"></p>
+    <p data-i18n="i2"></p>
+    <p data-i18n="i3"></p>
+    <p data-i18n="i4"></p>
+    <p data-i18n="i5"></p>
+    <h4 data-i18n="notesH"></h4>
+    <ul>
+      <li data-i18n="n1"></li>
+      <li data-i18n="n2"></li>
+      <li data-i18n="n7"></li>
+      <li data-i18n="n3"></li>
+      <li data-i18n="n4"></li>
+      <li data-i18n="n5"></li>
+      <li data-i18n="n6"></li>
+    </ul>
+    <h3 data-i18n="gradeH"></h3>
+    <div id="grading" data-i18n="gradeBody"></div>
+    <p data-i18n="luck"></p>
+    <h4 data-i18n="videoH"></h4>
+    <div id="tutorial"></div>
+    <hr>
+    <h3 data-i18n="signH"></h3>
+    <label for="name" data-i18n="name"></label><input id="name" type="text" autocomplete="name">
+    <label for="email" data-i18n="email"></label><input id="email" type="email" autocomplete="email">
+    <label for="code" data-i18n="code"></label><input id="code" type="text" autocomplete="off" spellcheck="false" aria-describedby="codehelp">
+    <p id="codehelp" data-i18n="codehelp" style="color:var(--mute);margin:4px 0 0"></p>
+    <details id="adminbox" hidden><summary>Admin test</summary>
+      <label><input id="restart" type="checkbox"> Restart my test attempt</label>
+      <label for="set">Set</label><select id="set"><option value="">Auto</option><option>A</option><option>B</option><option>C</option><option>D</option><option>DEMO</option></select>
+    </details>
+    <button id="go" data-i18n="start"></button><button id="demo" type="button" class="sec" data-i18n="practiceBtn"></button>
   </section>
-
-  <section class="card"><h2>Reset a student</h2>
-    <div class="row"><input id="em" placeholder="Student email" size="32"> <button id="rs" type="button">Reset this student</button></div>
-    <div class="row"><label style="font-weight:400"><input id="keep" type="checkbox"> Keep the same set (do not rotate)</label></div>
-    <p style="margin:0;font-size:14px">A/B/C students get another of A/B/C after a reset; students on D, E or any other set keep their set. For a practice run use <b>d:</b> before the email.</p>
+  <section id="quiz" class="card" hidden>
+    <div id="pbadge" hidden data-i18n="practiceBadge"></div>
+    <div id="warn" role="alert" hidden></div>
+    <div class="meta"><span id="count"></span><span id="clock"></span></div>
+    <p id="qtext"></p>
+    <div id="ans"></div>
+    <button id="next" data-i18n="submit"></button>
   </section>
-
-  <section class="card"><h2>Change question set</h2>
-    <div class="row"><input id="cemail" placeholder="Student email" size="32"> <select id="cset"><option value="">Auto (A/B/C)</option><option>A</option><option>B</option><option>C</option><option>D</option><option>E</option></select></div>
-    <div class="row"><label style="font-weight:400"><input id="creset" type="checkbox"> Also reset their current attempt</label> <button id="chg" type="button">Change set</button></div>
+  <section id="brk" class="card" hidden>
+    <h1 data-i18n="breakTitle"></h1>
+    <p id="btext"></p>
   </section>
-
-  <section class="card"><h2>Add or update a student</h2>
-    <div class="row"><input id="semail" placeholder="Student email" size="32"> <input id="code" placeholder="Access code (6+ characters)" size="26"> <button id="gen" class="sec" type="button">Generate code</button></div>
-    <div class="row"><input id="set" placeholder="Set (A, B, C, D or empty)" size="22"> <button id="add" type="button">Add / update student</button></div>
+  <section id="end" class="card" hidden>
+    <h1 id="endH"></h1>
+    <p id="endP"></p>
+    <button id="back" type="button" hidden data-i18n="back"></button>
   </section>
-
-  <section id="owner" class="card" hidden><h2>Send access codes by email (owner only)</h2>
-    <p style="margin:0 0 8px;font-size:14px">Emails are sent from your Google account through the Apps Script mailer.</p>
-    <div class="row"><input id="mem" placeholder="Student email" size="30"> <input id="mcode" placeholder="Access code" size="20"> <button id="m1" type="button">Send to this student</button></div>
-    <div class="row"><button id="mall" type="button">Send to all students (from the Google Sheet)</button></div>
-    <p style="margin:0;font-size:14px">"Send to all" emails everyone in the Sheet's Roster and Admins tabs who has a code and has not been emailed yet. It can take up to a minute.</p>
-  </section>
-
-  <section class="card"><h2>Exam window (Paris time)</h2>
-    <div class="row"><label>Opens <input id="open" type="datetime-local"></label> <label>Closes <input id="close" type="datetime-local"></label></div>
-    <div class="row"><input id="wemail" placeholder="Student email (empty = everyone)" size="32"> <button id="win" type="button">Apply window</button></div>
-  </section>
-
-  <p id="msg" role="status"></p>
-  <div id="data" class="card" style="overflow-x:auto"></div>
-</div>
-
-<dialog id="pop" aria-labelledby="ptitle" aria-describedby="pbody">
-  <form method="dialog">
-    <h2 id="ptitle"></h2>
-    <p id="pbody"></p>
-    <div class="row" style="justify-content:flex-end"><button id="pcancel" value="cancel" class="sec" hidden>Cancel</button><button id="pok" value="ok">OK</button></div>
-  </form>
-</dialog>
-
+  <div id="err" role="alert"></div>
+</main>
 <script>
-const API = 'https://tal-exam.pkningrum-edu.workers.dev/', $ = id => document.getElementById(id);
-let KEY = '', idle = null; // the key lives only in memory: a refresh or closing the tab signs you out
+const API = 'https://tal-exam.pkningrum-edu.workers.dev/';
+const $ = id => document.getElementById(id);
+const showAdmin = () => { $('adminbox').hidden = location.hash !== '#admin'; }; // admin options appear only on the .../#admin address
+showAdmin(); window.addEventListener('hashchange', showAdmin);
 
-const call = async b => {
-  const r = await fetch(API, { method: 'POST', body: JSON.stringify({ key: KEY, ...b }) });
-  const d = await r.json(); if (d.error) throw new Error(d.error); return d;
+const store = {
+  get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } },
+  set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} }
 };
-function pop(title, text, kind, withCancel) { // a modal popup: impossible to miss, closes with OK, Enter or Escape
-  return new Promise(res => {
-    const d = $('pop'); if (d.open) d.close();
-    d.className = kind; $('ptitle').textContent = title; $('pbody').textContent = text; $('pcancel').hidden = !withCancel;
-    d.returnValue = ''; d.onclose = () => res(d.returnValue === 'ok'); d.showModal(); $('pok').focus();
-  });
-}
-const say = (t, bad, title) => { if (t) pop(title || (bad ? 'Something went wrong' : 'Done'), t, bad ? 'bad' : 'ok'); };
-const ask = (title, text) => pop(title, text, 'ask', true);
-const info = t => { $('msg').textContent = t; }; // quiet one-line note above the table (counts, progress of a long action)
-function table(head, rows) { // built with textContent so a student name can never inject HTML
-  const t = document.createElement('table'), h = t.createTHead().insertRow(), b = t.createTBody();
-  head.forEach(x => { const c = document.createElement('th'); c.textContent = x; h.appendChild(c); });
-  rows.forEach(r => { const tr = b.insertRow(); r.forEach(c => { tr.insertCell().textContent = c == null ? '' : c; }); });
-  if (!rows.length) { const c = b.insertRow().insertCell(); c.colSpan = head.length; c.textContent = 'Nothing to show yet.'; }
-  $('data').replaceChildren(t);
-}
-const bump = () => { clearTimeout(idle); idle = setTimeout(() => logout('Signed out after 15 minutes without activity.'), 15 * 60 * 1000); };
-function logout(m) {
-  KEY = ''; clearTimeout(idle); $('key').value = ''; $('data').replaceChildren(); info(''); if ($('pop').open) $('pop').close();
-  $('panel').hidden = true; $('owner').hidden = true; $('login').hidden = false; $('lerr').textContent = m || '';
-}
-const go = f => async () => {
-  bump();
-  try { await f(); }
-  catch (e) { if (e.message === 'Not authorised.') logout('Your key is no longer valid. Please sign in again.'); else say(e.message, true); }
-};
-async function status() {
-  const d = await call({ action: 'admin_status' });
-  table(['Email', 'Name', 'Set', 'Question', 'Finished', 'Tab switches'], d.rows.map(x => [x.email, x.name, x.qset, x.idx + 1, x.done ? 'yes' : 'no', x.flags]));
-  info(d.rows.length + ' attempt(s) so far.');
-}
 
-$('lf').onsubmit = async e => { // signing in = checking the key with the server, nothing is shown before that succeeds
-  e.preventDefault(); KEY = $('key').value; $('key').value = ''; $('lerr').textContent = ''; $('in').disabled = true;
-  try {
-    await status();
-    let role = 'staff'; try { role = (await call({ action: 'admin_whoami' })).role; } catch (e) {} // an older Worker without this action counts as staff
-    $('who').textContent = 'Signed in as ' + role; $('owner').hidden = role !== 'owner';
-    $('login').hidden = true; $('panel').hidden = false; bump();
+// Tutorial video on the opening page, one per language (French falls back to English if empty). Use an embed link
+// (e.g. https://www.youtube.com/embed/VIDEO_ID) or a video file in this repo (e.g. tutorial.mp4). Leave both empty to hide it.
+const TUTORIAL = { en: 'Exam_Online_Tutorial.mp4', fr: '' };
+
+const T = {
+  en: {
+    i3: "The exam consists of two types of question: 17 multiple-choice and 3 essay questions (20 questions in total).",
+    i4: "The exam takes up to about 1 hour, depending on how quickly you answer. Each question has its own timer and you cannot go back.",
+    i5: "Before the real exam, you can try <strong>one</strong> practice run (a few sample questions, not graded) using the same email address and access code. Use the \u201cTry a practice run\u201d button below the sign-in form.",
+    n1: "Each student will only have <strong>one chance</strong> to take the real exam (the practice run is not counted).",
+    n2: "The timer is <strong>2 minutes</strong> for each multiple-choice question and <strong>8 minutes</strong> for each essay question.",
+    n7: "After the first 10 questions, there is a <strong>60-second break</strong>. The next question starts automatically when the break ends, so please do not leave the page.",
+    gradeBody: "<p>The exam is scored out of <strong>100 points</strong>: 17 multiple-choice questions (40 points in total, about 2.35 points each) and 3 essay questions (20 points each, 60 points in total).</p><ul><li><strong>Multiple choice:</strong> marked automatically. A correct answer earns the full points. A wrong answer or no answer earns 0. There is no negative marking.</li><li><strong>Essays:</strong> marked by your instructor after the exam, out of 20 points each: accuracy of content (10), depth and completeness (7), organisation and clarity (3). An empty essay earns 0.</li></ul>",
+    practiceBtn: "Try a practice run (one time, not graded)",
+    practiceBadge: "Practice run \u2013 not graded",
+    pEndTitle: "Practice complete",
+    pEndText: "This was only a practice run and was not graded. Go back to the sign-in page to start the real exam when the exam window is open.",
+    back: "Back to sign-in",
+    breakTitle: "Break",
+    breakText: "Take a short break. Question {a} starts automatically in <strong>{b}</strong> seconds.",
+    wm: "AI use is strictly prohibited in this test",
+    title: "Online Exam - Introduction to NLP (Y4GEE34T)",
+    instrH: "Instructions",
+    i1: "Using a computer to take this exam is highly recommended.",
+    i2: "To sign in, enter your <strong>full name, university email address and the access code</strong> that has already been sent to your university email address.",
+    notesH: "\u26a0\ufe0f Important notes:",
+    n3: "The exam runs in fullscreen. Copying and pasting are disabled.",
+    n4: "<strong>Be careful!</strong> Switching tabs or windows, or leaving fullscreen, will trigger a warning on your screen and will be recorded by the system. If you do this multiple times, this website will forcefully submit your answers and complete the exam instantly.",
+    n5: "Using an AI assistant (e.g. ChatGPT, Gemini, Claude or similar tools) or any search engine (e.g. Google) <strong>is not allowed</strong>.",
+    n6: "You must do the exam yourself; working together is <strong>prohibited</strong>. Moreover, each student will most likely receive a different set of questions because the system has a large question bank.",
+    luck: "Good luck! \ud83d\ude42",
+    videoH: "Video Tutorial",
+    gradeH: "How is the exam graded?",
+    signH: "Sign in",
+    tutorial: "Watch this short tutorial before you start.",
+    name: "Full name", email: "University email", code: "Access code",
+    codehelp: "Your personal code was sent to your university email.",
+    start: "Start exam", submit: "Submit answer",
+    endTitle: "Exam complete", endText: "Your answers have been recorded. You can close this page.",
+    qcount: "Question {a} of {b}", words: "{a} words", wordsOf: "{a} of {b} words", yourAnswer: "Your answer",
+    warn: "Warning {a} of {b}: leaving the exam window is recorded. At {b} your exam is submitted automatically.",
+    locked: "Your exam was submitted automatically because you left the exam window too many times. \nContact panggih_kusuma.ningrum@umlp.fr and ianis.pontier@univ-fcomte.fr if you face any issues.",
+    retry: " Check your connection, then press Submit answer."
+  },
+  fr: {
+    i3: "L\u2019examen comprend deux types de questions\u00a0: 17 questions \u00e0 choix multiples et 3 questions de r\u00e9daction (20 questions au total).",
+    i4: "L\u2019examen dure jusqu\u2019\u00e0 environ 1 heure, selon votre rapidit\u00e9. Chaque question a son propre minuteur et il est impossible de revenir en arri\u00e8re.",
+    i5: "Avant l\u2019examen r\u00e9el, vous pouvez faire <strong>un seul</strong> essai (quelques questions d\u2019exemple, non not\u00e9es) avec la m\u00eame adresse e-mail et le m\u00eame code d\u2019acc\u00e8s. Utilisez le bouton \u00ab\u00a0Faire un essai\u00a0\u00bb sous le formulaire de connexion.",
+    n1: "Chaque \u00e9tudiant n\u2019a <strong>qu\u2019une seule chance</strong> de passer l\u2019examen r\u00e9el (l\u2019essai n\u2019est pas comptabilis\u00e9).",
+    n2: "Le minuteur est de <strong>2 minutes</strong> pour chaque question \u00e0 choix multiples et de <strong>8 minutes</strong> pour chaque question demandant une r\u00e9daction.",
+    n7: "Apr\u00e8s les 10 premi\u00e8res questions, une <strong>pause de 60 secondes</strong> est pr\u00e9vue. La question suivante d\u00e9marre automatiquement \u00e0 la fin de la pause\u00a0; merci de ne pas quitter la page.",
+    gradeBody: "<p>L\u2019examen est not\u00e9 sur <strong>100 points</strong>\u00a0: 17 questions \u00e0 choix multiples (40 points au total, soit environ 2,35 points chacune) et 3 questions demandant une r\u00e9daction (20 points chacune, soit 60 points au total).</p><ul><li><strong>Choix multiples\u00a0:</strong> corrig\u00e9es automatiquement. Une bonne r\u00e9ponse rapporte tous les points. Une mauvaise r\u00e9ponse ou l\u2019absence de r\u00e9ponse rapporte 0. Il n\u2019y a pas de points n\u00e9gatifs.</li><li><strong>R\u00e9dactions\u00a0:</strong> corrig\u00e9es par votre enseignant apr\u00e8s l\u2019examen, sur 20 points chacune\u00a0: exactitude du contenu (10), profondeur et exhaustivit\u00e9 (7), organisation et clart\u00e9 (3). Une r\u00e9daction vide rapporte 0.</li></ul>",
+    practiceBtn: "Faire un essai (une seule fois, non not\u00e9)",
+    practiceBadge: "Essai \u2013 non not\u00e9",
+    pEndTitle: "Essai termin\u00e9",
+    pEndText: "Il s\u2019agissait d\u2019un simple essai, non not\u00e9. Retournez \u00e0 la page de connexion pour commencer l\u2019examen r\u00e9el lorsque la fen\u00eatre d\u2019examen sera ouverte.",
+    back: "Retour \u00e0 la connexion",
+    breakTitle: "Pause",
+    breakText: "Faites une courte pause. La question {a} d\u00e9marre automatiquement dans <strong>{b}</strong> secondes.",
+    wm: "L\u2019utilisation de l\u2019IA est strictement interdite lors de ce test",
+    title: "Examen en ligne \u2013 Introduction au TAL (Y4GEE34T)",
+    instrH: "Consignes",
+    i1: "Il est vivement recommand\u00e9 d\u2019utiliser un ordinateur pour passer cet examen.",
+    i2: "Pour vous connecter, saisissez votre <strong>nom complet, votre adresse e-mail universitaire et le code d\u2019acc\u00e8s</strong> qui a d\u00e9j\u00e0 \u00e9t\u00e9 envoy\u00e9 \u00e0 votre adresse e-mail universitaire.",
+    notesH: "\u26a0\ufe0f Remarques importantes\u00a0:",
+    n3: "L\u2019examen se d\u00e9roule en plein \u00e9cran. Le copier-coller est d\u00e9sactiv\u00e9.",
+    n4: "<strong>Attention\u00a0!</strong> Changer d\u2019onglet ou de fen\u00eatre, ou quitter le plein \u00e9cran, d\u00e9clenchera un avertissement \u00e0 l\u2019\u00e9cran et sera enregistr\u00e9 par le syst\u00e8me. Si cela se produit plusier fois, ce site soumettra automatiquement vos r\u00e9ponses et mettra fin \u00e0 l\u2019examen imm\u00e9diatement.",
+    n5: "L\u2019utilisation d\u2019un assistant d\u2019IA (par ex. ChatGPT, Gemini, Claude ou outils similaires) ou de tout moteur de recherche (par ex. Google) est <strong>interdit</strong>.",
+    n6: "Vous devez passer l\u2019examen seul(e)\u00a0; travailler \u00e0 plusieurs est <strong>interdit</strong>. De plus, chaque \u00e9tudiant recevra tr\u00e8s probablement des questions diff\u00e9rentes, car le syst\u00e8me dispose d\u2019une grande banque de questions.",
+    luck: "Bonne chance\u00a0! \ud83d\ude42",
+    videoH: "Tutoriel vid\u00e9o",
+    gradeH: "Comment l\u2019examen est-il not\u00e9\u00a0?",
+    signH: "Connexion",
+    tutorial: "Regardez ce court tutoriel avant de commencer.",
+    name: "Nom complet", email: "E-mail universitaire", code: "Code d’accès",
+    codehelp: "Votre code personnel a été envoyé à votre adresse e-mail universitaire.",
+    start: "Commencer l’examen", submit: "Valider la réponse",
+    endTitle: "Examen terminé", endText: "Vos réponses ont été enregistrées. Vous pouvez fermer cette page.",
+    qcount: "Question {a} sur {b}", words: "{a} mots", wordsOf: "{a} sur {b} mots", yourAnswer: "Votre réponse",
+    warn: "Avertissement {a} sur {b}\u00a0: quitter la fenêtre d’examen est enregistré. À {b}, votre examen est remis automatiquement.",
+    locked: "Votre examen a été remis automatiquement car vous avez quitté la fenêtre d’examen trop de fois. \nContactez panggih_kusuma.ningrum@umlp.fr et ianis.pontier@univ-fcomte.fr en cas de problème.",
+    retry: " Vérifiez votre connexion, puis cliquez sur « Valider la réponse »."
   }
-  catch (err) { KEY = ''; $('lerr').textContent = err.message === 'Not authorised.' ? 'Wrong key. Please try again.' : 'Could not reach the server: ' + err.message; }
-  finally { $('in').disabled = false; }
 };
-$('so').onclick = () => logout('You are signed out.');
-$('st').onclick = go(status);
-$('ls').onclick = go(async () => { const d = await call({ action: 'admin_roster' }); table(['Email', 'Assigned set', 'Current attempt', 'Role', 'Opens', 'Closes'], d.rows.map(x => [x.email, x.set || 'auto', x.attempt || '-', x.admin ? 'ADMIN' : 'student', x.opens, x.closes])); info(d.rows.length + ' people.'); });
-$('rs').onclick = go(async () => { if (!(await ask('Please confirm', 'Reset ' + $('em').value + '?'))) return; const d = await call({ action: 'admin_reset', email: $('em').value, keep: $('keep').checked }); say(!d.hadAttempt ? 'Nothing to reset: this student has no attempt yet.' : d.rotated ? 'Reset done. Set changed from ' + d.from + ' to ' + d.to + '. The student can start again.' : 'Reset done. The student keeps set ' + (d.to || 'auto') + ' and can start again.'); });
-$('chg').onclick = go(async () => { const d = await call({ action: 'admin_set_set', email: $('cemail').value, set: $('cset').value, reset: $('creset').checked }); say('Set is now ' + d.set + '. ' + (d.reset ? 'The current attempt (set ' + d.attemptSet + ') was reset.' : d.hadAttempt ? 'The current attempt (set ' + d.attemptSet + ') is unchanged: reset it for the new set to apply.' : 'The student has not started yet.') + ' Update the Roster tab of the Google Sheet too.'); });
-$('m1').onclick = go(async () => { if (!(await ask('Please confirm', 'Send the access code to ' + $('mem').value + '?'))) return; const d = await call({ action: 'admin_mail_one', email: $('mem').value, code: $('mcode').value }); say('Email sent to ' + $('mem').value + '.' + (d.note ? ' ' + d.note : '')); });
-$('mall').onclick = go(async () => { if (!(await ask('Please confirm', 'Email the access code to EVERY person in the Google Sheet who has not been emailed yet?'))) return; info('Sending ...'); const d = await call({ action: 'admin_mail_all' }); say('Sent ' + d.sent + ' email(s).' + (d.noCode ? ' ' + d.noCode + ' row(s) have no code yet: run generateCodes in the Sheet.' : '')); });
-$('gen').onclick = () => { bump(); const a = new Uint8Array(5); crypto.getRandomValues(a); $('code').value = 'X' + [...a].map(b => b.toString(16).padStart(2, '0')).join('').toUpperCase(); };
-$('add').onclick = go(async () => { const d = await call({ action: 'admin_add_student', email: $('semail').value, code: $('code').value, set: $('set').value }); say((d.updated ? 'Student updated.' : 'Student added.') + ' Window: ' + d.window + '. Now send them their code, and add the same line to the Roster tab of the Google Sheet.'); });
-$('win').onclick = go(async () => { const who = $('wemail').value.trim() || 'EVERY student'; if (!(await ask('Please confirm', 'Change the window for ' + who + '?'))) return; const d = await call({ action: 'admin_set_window', open: $('open').value, close: $('close').value, email: $('wemail').value }); say('Done for ' + d.count + ' student(s). Opens: ' + d.opens + '. Closes: ' + d.closes + '.'); });
-$('dl').onclick = go(async () => { const d = await call({ action: 'admin_results' }), a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + d.csv], { type: 'text/csv' })); a.download = 'results.csv'; a.click(); say('Results downloaded.'); });
-['click', 'keydown'].forEach(ev => document.addEventListener(ev, () => { if (KEY) bump(); }));
-</script></body></html>
+// Messages sent by the server (Code.gs stays in English) are translated here when French is selected.
+const SERVER_FR = [
+  [/^Email or access code not recognised\..*$/, "E-mail ou code d’accès non reconnu."],
+  [/^Too many wrong attempts\..*$/, "Trop de tentatives incorrectes. Attendez 15 minutes ou contactez votre enseignant."],
+  [/^Please enter your name\..*$/, "Veuillez saisir votre nom."],
+  [/^This practice run was already started\..*$/, "Cet essai a d\u00e9j\u00e0 \u00e9t\u00e9 commenc\u00e9. Rouvrez-le dans le m\u00eame navigateur ou contactez votre enseignant."],
+  [/^This exam was already started\..*$/, "Cet examen a déjà été commencé. Rouvrez-le dans le même navigateur ou contactez votre enseignant."],
+  [/^The exam opens on (.*)\.$/, "L’examen ouvre le $1."],
+  [/^The exam closed on (.*)\.$/, "L’examen est clos depuis le $1."],
+  [/^No questions found for set.*$/, "Aucune question trouvée pour cette série."],
+  [/^Invalid set\..*$/, "Série non valide."],
+  [/^(No active exam|Invalid session)\..*$/, "Session d’examen introuvable. Rechargez la page et reconnectez-vous."]
+];
+let lang = store.get('lang') || ((navigator.language || '').toLowerCase().startsWith('fr') ? 'fr' : 'en');
+const t = (k, a, b) => (T[lang][k] || T.en[k]).replace(/\{a\}/g, a).replace(/\{b\}/g, b);
+const tr = m => { if (lang !== 'fr') return m; const r = SERVER_FR.find(x => x[0].test(m)); return r ? m.replace(r[0], r[1]) : m; };
+
+function applyLang() {
+  document.documentElement.lang = lang; document.title = t('title');
+  document.querySelectorAll('[data-i18n]').forEach(e => e.innerHTML = t(e.dataset.i18n));
+  document.querySelectorAll('.lang button').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === lang));
+  const box = $('tutorial'), u = TUTORIAL[lang] || TUTORIAL.en; box.innerHTML = '';
+  if (u) {
+    const isFile = /\.(mp4|webm)$/i.test(u), v = document.createElement(isFile ? 'video' : 'iframe');
+    v.src = u; v.title = t('tutorial');
+    if (isFile) v.controls = true; else v.allowFullscreen = true;
+    box.append(v);
+  }
+}
+document.querySelectorAll('.lang button').forEach(b => b.onclick = () => { lang = b.dataset.lang; store.set('lang', lang); applyLang(); });
+applyLang();
+let cur = 0, tok = '', email = '', timer = null, deadline = 0, total = 1, minWords = 0, busy = false;
+
+async function call(body) {
+  const r = await fetch(API, { method: 'POST', body: JSON.stringify(body) }); // no custom headers: avoids CORS preflight
+  const d = await r.json();
+  if (d.error) throw new Error(d.error);
+  return d;
+}
+const show = id => ['login', 'quiz', 'brk', 'end'].forEach(s => $(s).hidden = s !== id);
+const words = t => (t.trim().match(/\S+/g) || []).length;
+
+let practice = false;
+const tokKey = () => 'tok:' + email + (practice ? ':demo' : '');
+
+async function begin(isPractice) { // the real exam and the one-time practice run use the same sign-in
+  practice = isPractice;
+  try { if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen(); } catch (e) {} // needs this click as the user gesture
+  email = $('email').value.trim().toLowerCase();
+  $('err').textContent = '';
+  try {
+    const d = await call({ action: 'start', name: $('name').value, email, code: $('code').value, token: store.get(tokKey()) || '',
+      restart: $('restart').checked, set: $('set').value, demo: practice });
+    if (d.token) { tok = d.token; store.set(tokKey(), tok); } else tok = store.get(tokKey());
+    render(d);
+  } catch (e) { $('err').textContent = tr(e.message); if (document.fullscreenElement) document.exitFullscreen(); }
+}
+$('go').onclick = () => begin(false);
+$('demo').onclick = () => begin(true);
+$('back').onclick = () => location.reload();
+
+function render(d) {
+  clearInterval(timer);
+  if (d.done) {
+    $('bar').hidden = true; $('endH').textContent = t(practice ? 'pEndTitle' : 'endTitle'); $('endP').textContent = t(practice ? 'pEndText' : 'endText');
+    $('back').hidden = !practice; show('end'); return;
+  }
+  if (d.break) { // forced rest: the server keeps the next question back until the break is over
+    $('bar').hidden = true; show('brk'); busy = false;
+    const end = Date.now() + d.wait * 1000, paint = () => { $('btext').innerHTML = t('breakText', d.idx, Math.max(0, Math.ceil((end - Date.now()) / 1000))); };
+    paint();
+    timer = setInterval(() => {
+      paint(); if (Date.now() < end) return;
+      clearInterval(timer);
+      const next = async () => {
+        try { try { document.documentElement.requestFullscreen().catch(() => {}); } catch (e) {} render(await call({ action: 'state', email, token: tok, demo: practice })); }
+        catch (e) { setTimeout(next, 2000); }
+      };
+      next();
+    }, 250);
+    return;
+  }
+  show('quiz'); busy = false; $('pbadge').hidden = !practice;
+  if (!$('mark').childElementCount) for (let i = 0; i < 60; i++) { const m = document.createElement('span'); m.textContent = t('wm'); $('mark').append(m); } // faint background warning
+  cur = d.idx; $('count').textContent = t('qcount', d.idx, d.total);
+  $('qtext').textContent = d.text;
+  const box = $('ans'); box.innerHTML = '';
+  if (d.type === 'essay') { // no minimum: a student may submit whatever has been written
+    const ta = document.createElement('textarea'); ta.id = 'essay'; ta.setAttribute('aria-label', t('yourAnswer'));
+    const hint = document.createElement('p'); hint.style.color = 'var(--mute)';
+    ta.oninput = () => { hint.textContent = t('words', words(ta.value)); };
+    box.append(ta, hint); ta.oninput(); $('next').disabled = false;
+  } else {
+    d.choices.forEach(c => {
+      const l = document.createElement('label'); l.className = 'opt';
+      const r = document.createElement('input'); r.type = 'radio'; r.name = 'c'; r.value = c;
+      const s = document.createElement('span'); s.textContent = c;
+      l.append(r, s); box.append(l);
+    });
+    $('next').disabled = false;
+  }
+  total = d.remaining || 1; deadline = Date.now() + d.remaining * 1000;
+  $('bar').hidden = false; tick();
+  timer = setInterval(tick, 250);
+}
+
+function tick() {
+  const left = Math.max(0, (deadline - Date.now()) / 1000);
+  const m = Math.floor(left / 60), s = Math.ceil(left % 60);
+  $('clock').textContent = m + ':' + String(s === 60 ? 59 : s).padStart(2, '0');
+  $('bar').style.transform = 'scaleX(' + Math.min(1, left / total) + ')';
+  $('bar').classList.toggle('low', left <= 5);
+  if (left <= 0) submit(true);
+}
+
+async function submit(auto) {
+  if (busy) return; busy = true; clearInterval(timer);
+  const ta = $('essay'), pick = document.querySelector('input[name=c]:checked');
+  const answer = ta ? ta.value : (pick ? pick.value : '');
+  $('next').disabled = true; $('err').textContent = '';
+  try { render(await call({ action: 'answer', email, token: tok, q: cur, answer, demo: practice })); }
+  catch (e) { $('err').textContent = tr(e.message) + t('retry'); busy = false; $('next').disabled = false; }
+}
+$('next').onclick = () => submit(false);
+
+// --- leaving-the-exam detection ---
+let lastFlag = 0;
+async function report(event) {
+  if ($('quiz').hidden || Date.now() - lastFlag < 2500) return; // one leave can fire several events
+  lastFlag = Date.now();
+  try {
+    const d = await call({ action: 'flag', email, token: tok, event, demo: practice });
+    if (d.locked) {
+      render({ done: true });
+      $('end').querySelector('p').textContent = t('locked');
+    } else if (d.count) {
+      const w = $('warn'); w.hidden = false;
+      w.textContent = t('warn', d.count, d.max);
+    }
+  } catch (e) {}
+}
+document.addEventListener('visibilitychange', () => { if (document.hidden) report('tab hidden'); });
+window.addEventListener('blur', () => report('window blur'));
+document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) report('left fullscreen'); });
+['contextmenu', 'copy', 'dragstart'].forEach(ev => $('quiz').addEventListener(ev, e => { if (e.target.tagName !== 'TEXTAREA') e.preventDefault(); }));
+$('quiz').addEventListener('paste', e => e.preventDefault());
+</script>
+</body>
+</html>
