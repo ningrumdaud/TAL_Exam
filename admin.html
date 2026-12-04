@@ -5,13 +5,28 @@ body{font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;max-width:900px
 .card{background:#fff;border:1px solid #cfd7de;border-radius:8px;padding:20px;margin:16px 0}
 h1{margin:0 0 8px}h2{margin:0 0 8px;font-size:18px}
 input,select,button{font:inherit;padding:8px 10px;border:1px solid #cfd7de;border-radius:6px}
-button{background:#1f6f78;color:#fff;border:0;cursor:pointer;font-weight:600}
-button.sec{background:#fff;color:#1f6f78;border:1px solid #cfd7de}
-button:disabled{opacity:.5;cursor:not-allowed}
+.err{color:#b3402a}#msg{min-height:1.5em;font-weight:600}
+
+/* ---- Buttons: raised look, clear hover, visible "pressed" effect, and a spinner while an action is running ---- */
+button{background:#1f6f78;color:#fff;border:0;cursor:pointer;font-weight:600;
+  box-shadow:0 3px 0 #14505a,0 4px 8px rgba(0,0,0,.18);
+  transition:transform .08s ease,box-shadow .08s ease,background-color .15s,filter .15s;
+  -webkit-tap-highlight-color:transparent;touch-action:manipulation;user-select:none}
+button:hover:not(:disabled){filter:brightness(1.12)}
+button:active:not(:disabled){transform:translateY(3px);box-shadow:0 0 0 #14505a,inset 0 3px 6px rgba(0,0,0,.4);filter:brightness(.88)}
+button.sec{background:#fff;color:#1f6f78;border:1px solid #cfd7de;box-shadow:0 3px 0 #cfd7de,0 4px 8px rgba(0,0,0,.08)}
+button.sec:hover:not(:disabled){background:#eaf4f5;filter:none}
+button.sec:active:not(:disabled){background:#d3e8ea;transform:translateY(3px);box-shadow:0 0 0 #cfd7de,inset 0 3px 6px rgba(0,0,0,.2);filter:none}
+button:focus-visible{outline:3px solid #7fb8bf;outline-offset:2px}
+button:disabled{opacity:.5;cursor:not-allowed;box-shadow:none}
+button.busy{opacity:.85;cursor:progress;transform:translateY(3px);box-shadow:0 0 0 #14505a,inset 0 3px 6px rgba(0,0,0,.35)}
+button.busy::after{content:"";display:inline-block;width:.9em;height:.9em;margin-left:8px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:spin .7s linear infinite;vertical-align:-.12em}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){button{transition:none}button.busy::after{animation-duration:2s}}
+
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
 .top{display:flex;justify-content:space-between;align-items:center}
 table{border-collapse:collapse;width:100%;font-size:14px}th,td{border-bottom:1px solid #e3e8ec;padding:6px 8px;text-align:left}
-.err{color:#b3402a}#msg{min-height:1.5em;font-weight:600}
 label{display:block;font-weight:600}
 dialog{border:0;border-radius:10px;padding:0;max-width:480px;width:calc(100% - 32px);box-shadow:0 12px 40px rgba(0,0,0,.3)}
 dialog::backdrop{background:rgba(20,30,40,.55)}
@@ -109,10 +124,14 @@ function logout(m) {
   KEY = ''; clearTimeout(idle); $('key').value = ''; $('data').replaceChildren(); info(''); if ($('pop').open) $('pop').close();
   $('panel').hidden = true; $('owner').hidden = true; $('login').hidden = false; $('lerr').textContent = m || '';
 }
-const go = f => async () => {
+// Wraps a button action: the button shows a spinner and is locked while it runs, so a click is always visibly acknowledged and cannot be double-pressed.
+const go = f => async ev => {
+  const btn = ev && ev.currentTarget;
+  if (btn) { if (btn.disabled) return; btn.classList.add('busy'); btn.disabled = true; }
   bump();
   try { await f(); }
   catch (e) { if (e.message === 'Not authorised.') logout('Your key is no longer valid. Please sign in again.'); else say(e.message, true); }
+  finally { if (btn) { btn.classList.remove('busy'); btn.disabled = false; } }
 };
 async function status() {
   const d = await call({ action: 'admin_status' });
@@ -121,7 +140,7 @@ async function status() {
 }
 
 $('lf').onsubmit = async e => { // signing in = checking the key with the server, nothing is shown before that succeeds
-  e.preventDefault(); KEY = $('key').value; $('key').value = ''; $('lerr').textContent = ''; $('in').disabled = true;
+  e.preventDefault(); KEY = $('key').value; $('key').value = ''; $('lerr').textContent = ''; $('in').disabled = true; $('in').classList.add('busy');
   try {
     await status();
     let role = 'staff'; try { role = (await call({ action: 'admin_whoami' })).role; } catch (e) {} // an older Worker without this action counts as staff
@@ -129,18 +148,18 @@ $('lf').onsubmit = async e => { // signing in = checking the key with the server
     $('login').hidden = true; $('panel').hidden = false; bump();
   }
   catch (err) { KEY = ''; $('lerr').textContent = err.message === 'Not authorised.' ? 'Wrong key. Please try again.' : 'Could not reach the server: ' + err.message; }
-  finally { $('in').disabled = false; }
+  finally { $('in').disabled = false; $('in').classList.remove('busy'); }
 };
 $('so').onclick = () => logout('You are signed out.');
 $('st').onclick = go(status);
 $('ls').onclick = go(async () => { const d = await call({ action: 'admin_roster' }); table(['Email', 'Assigned set', 'Current attempt', 'Role', 'Opens', 'Closes'], d.rows.map(x => [x.email, x.set || 'auto', x.attempt || '-', x.admin ? 'ADMIN' : 'student', x.opens, x.closes])); info(d.rows.length + ' people.'); });
 $('rs').onclick = go(async () => { if (!(await ask('Please confirm', 'Reset ' + $('em').value + '?'))) return; const d = await call({ action: 'admin_reset', email: $('em').value, keep: $('keep').checked }); say(!d.hadAttempt ? 'Nothing to reset: this student has no attempt yet.' : d.rotated ? 'Reset done. Set changed from ' + d.from + ' to ' + d.to + '. The student can start again.' : 'Reset done. The student keeps set ' + (d.to || 'auto') + ' and can start again.'); });
-$('chg').onclick = go(async () => { const d = await call({ action: 'admin_set_set', email: $('cemail').value, set: $('cset').value, reset: $('creset').checked }); say('Set is now ' + d.set + '. ' + (d.reset ? 'The current attempt (set ' + d.attemptSet + ') was reset.' : d.hadAttempt ? 'The current attempt (set ' + d.attemptSet + ') is unchanged: reset it for the new set to apply.' : 'The student has not started yet.') + ' Update the Roster tab of the Google Sheet too.'); });
+$('chg').onclick = go(async () => { const d = await call({ action: 'admin_set_set', email: $('cemail').value, set: $('cset').value, reset: $('creset').checked }); say('Set is now ' + d.set + '. ' + (d.reset ? 'The current attempt (set ' + d.attemptSet + ') was reset.' : d.hadAttempt ? 'The current attempt (set ' + d.attemptSet + ') is unchanged: reset it for the new set to apply.' : 'The student has not started yet.') + ' Please take a note of this modification.'); });
 $('m1').onclick = go(async () => { if (!(await ask('Please confirm', 'Send the access code to ' + $('mem').value + '?'))) return; const d = await call({ action: 'admin_mail_one', email: $('mem').value, code: $('mcode').value }); say('Email sent to ' + $('mem').value + '.' + (d.note ? ' ' + d.note : '')); });
 $('mall').onclick = go(async () => { if (!(await ask('Please confirm', 'Email the access code to EVERY person in the Google Sheet who has not been emailed yet?'))) return; info('Sending ...'); const d = await call({ action: 'admin_mail_all' }); say('Sent ' + d.sent + ' email(s).' + (d.noCode ? ' ' + d.noCode + ' row(s) have no code yet: run generateCodes in the Sheet.' : '')); });
 $('gen').onclick = () => { bump(); const a = new Uint8Array(5); crypto.getRandomValues(a); $('code').value = 'X' + [...a].map(b => b.toString(16).padStart(2, '0')).join('').toUpperCase(); };
-$('add').onclick = go(async () => { const d = await call({ action: 'admin_add_student', email: $('semail').value, code: $('code').value, set: $('set').value }); say((d.updated ? 'Student updated.' : 'Student added.') + ' Window: ' + d.window + '. Now send them their code, and add the same line to the Roster tab of the Google Sheet.'); });
+$('add').onclick = go(async () => { const d = await call({ action: 'admin_add_student', email: $('semail').value, code: $('code').value, set: $('set').value }); say((d.updated ? 'Student updated.' : 'Student added.') + ' Window: ' + d.window + '. Now send them their code, and add/CC Ning and Ianis in the email.'); });
 $('win').onclick = go(async () => { const who = $('wemail').value.trim() || 'EVERY student'; if (!(await ask('Please confirm', 'Change the window for ' + who + '?'))) return; const d = await call({ action: 'admin_set_window', open: $('open').value, close: $('close').value, email: $('wemail').value }); say('Done for ' + d.count + ' student(s). Opens: ' + d.opens + '. Closes: ' + d.closes + '.'); });
-$('dl').onclick = go(async () => { const d = await call({ action: 'admin_results' }), a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + d.csv], { type: 'text/csv' })); a.download = 'results.csv'; a.click(); say('Results downloaded.'); });
+$('dl').onclick = go(async () => { const d = await call({ action: 'admin_results' }), a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + d.csv], { type: 'text/csv' })); a.download = 'results.csv'; a.click(); say('Results downloaded.'); });
 ['click', 'keydown'].forEach(ev => document.addEventListener(ev, () => { if (KEY) bump(); }));
 </script></body></html>
